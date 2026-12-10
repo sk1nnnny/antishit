@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AntiShit</title>
+  <link rel="stylesheet" href="../ui/beercss/beer.min.css" />
+  <link rel="stylesheet" href="popup.css" />
+  <script src="../ui/theme_preload.js"></script>
+  <script type="module" src="../ui/beercss/beer.min.js"></script>
+  <script type="module" src="../ui/beercss/material-dynamic-colors.min.js"></script>
+</head>
+<body class="dark">
+  <div class="popup-shell">
+    <header class="transparent no-padding">
+      <nav>
+        <div class="circle small primary-container popup-logo-shape">
+          <svg class="bt-logo-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M12.4 4.2c-.3 1.4-1.3 2.3-2.5 2.7-.8.3-1.4 1-1.4 1.9 0 .4.1.7.3 1-1.3.4-2.2 1.5-2.2 2.8 0 .5.1.9.3 1.3-1.2.5-2 1.6-2 2.9C4.9 18.6 6.3 20 8.1 20h7.8c1.8 0 3.2-1.4 3.2-3.2 0-1.3-.8-2.4-2-2.9.2-.4.3-.8.3-1.3 0-1.3-.9-2.4-2.2-2.8.2-.3.3-.6.3-1 0-1.1-.8-2-1.9-2.1.3-.8.1-1.9-.6-2.5-.3-.2-.6-.2-.6 0z" fill="currentColor" opacity="0.88"/>
+  <path d="M4.2 4.2L19.8 19.8" stroke="var(--primary-container, #1c1b1f)" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M4.2 4.2L19.8 19.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
+        </div>
+        <h6 class="max small">AntiShit</h6>
+        <button id="btn-open-history" class="circle transparent" aria-label="Срабатывания">
+          <i>history</i>
+          <div class="tooltip bottom" data-i18n="popup_history">Срабатывания</div>
+        </button>
+        <button id="btn-open-options" class="circle transparent" aria-label="Настройки">
+          <i>settings</i>
+          <div class="tooltip bottom" data-i18n="popup_settings">Настройки</div>
+        </button>
+      </nav>
+    </header>
+    <article class="round border surface-container popup-switch-card">
+      <nav>
+        <i class="primary-text">shield</i>
+        <div class="max">
+          <div class="bold" data-i18n="popup_filtering">Фильтрация</div>
+        </div>
+        <label class="switch icon">
+          <input type="checkbox" id="toggle-extension" checked />
+          <span>
+            <i>close</i>
+            <i>done</i>
+          </span>
+        </label>
+      </nav>
+    </article>
+    <div class="popup-actions">
+      <button id="btn-test-banner" class="responsive round fill">
+        <i>subtitles</i>
+        <span data-i18n="popup_test_banner">Тест плашки</span>
+      </button>
+    </div>
+  </div>
+  <script defer src="popup.js"></script>
+</body>
+</html>

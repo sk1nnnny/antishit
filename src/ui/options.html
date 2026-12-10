@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google" content="notranslate" />
+    <title>AntiShit</title>
+    <link rel="shortcut icon" type="image/png" href="../../assets/icons/16.png" />
+    <link href="beercss/beer.min.css" rel="stylesheet" type="text/css" />
+    <link href="cm/codemirror.css" rel="stylesheet" type="text/css" />
+    <link href="cm/dialog.css" rel="stylesheet" type="text/css" />
+    <link href="cm/fullscreen.css" rel="stylesheet" type="text/css" />
+    <link href="style.css" rel="stylesheet" type="text/css" />
+    <script src="theme_preload.js"></script>
+    <script type="module" src="beercss/beer.min.js"></script>
+    <script type="module" src="beercss/material-dynamic-colors.min.js"></script>
+  </head>
+  <body class="dark">    
+    <nav class="left max l surface-container-low" id="nav-drawer">
+      <header>
+        <nav>
+          <div class="circle small primary-container bt-logo-shape">
+            <svg class="bt-logo-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M12.4 4.2c-.3 1.4-1.3 2.3-2.5 2.7-.8.3-1.4 1-1.4 1.9 0 .4.1.7.3 1-1.3.4-2.2 1.5-2.2 2.8 0 .5.1.9.3 1.3-1.2.5-2 1.6-2 2.9C4.9 18.6 6.3 20 8.1 20h7.8c1.8 0 3.2-1.4 3.2-3.2 0-1.3-.8-2.4-2-2.9.2-.4.3-.8.3-1.3 0-1.3-.9-2.4-2.2-2.8.2-.3.3-.6.3-1 0-1.1-.8-2-1.9-2.1.3-.8.1-1.9-.6-2.5-.3-.2-.6-.2-.6 0z" fill="currentColor" opacity="0.88"/>
+  <path d="M4.2 4.2L19.8 19.8" stroke="var(--primary-container, #1c1b1f)" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M4.2 4.2L19.8 19.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
+          </div>
+          <h6 class="small">AntiShit</h6>
+        </nav>
+      </header>
+      <a id="nav-btn-settings" class="active" data-view="filters" tabindex="0">
+        <i>filter_alt</i>
+        <span data-i18n="nav_filters">Фильтры</span>
+      </a>
+      <a id="nav-btn-params" data-view="params" tabindex="0">
+        <i>tune</i>
+        <span data-i18n="nav_params">Параметры</span>
+      </a>
+      <a id="nav-btn-history" data-view="history" tabindex="0">
+        <i>history</i>
+        <span class="max" data-i18n="nav_history">История</span>
+        <div class="badge none" id="nav-history-badge">0</div>
+      </a>
+    </nav>    
+    <nav class="left m surface-container-low">
+      <header>
+        <div class="circle small primary-container bt-logo-shape">
+          <svg class="bt-logo-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M12.4 4.2c-.3 1.4-1.3 2.3-2.5 2.7-.8.3-1.4 1-1.4 1.9 0 .4.1.7.3 1-1.3.4-2.2 1.5-2.2 2.8 0 .5.1.9.3 1.3-1.2.5-2 1.6-2 2.9C4.9 18.6 6.3 20 8.1 20h7.8c1.8 0 3.2-1.4 3.2-3.2 0-1.3-.8-2.4-2-2.9.2-.4.3-.8.3-1.3 0-1.3-.9-2.4-2.2-2.8.2-.3.3-.6.3-1 0-1.1-.8-2-1.9-2.1.3-.8.1-1.9-.6-2.5-.3-.2-.6-.2-.6 0z" fill="currentColor" opacity="0.88"/>
+  <path d="M4.2 4.2L19.8 19.8" stroke="var(--primary-container, #1c1b1f)" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M4.2 4.2L19.8 19.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
+        </div>
+      </header>
+      <a class="active" data-view-mirror="filters" tabindex="0">
+        <i>filter_alt</i>
+        <span data-i18n="nav_filters">Фильтры</span>
+      </a>
+      <a data-view-mirror="params" tabindex="0">
+        <i>tune</i>
+        <span data-i18n="nav_params">Параметры</span>
+      </a>
+      <a data-view-mirror="history" tabindex="0">
+        <i>history</i>
+        <span data-i18n="nav_history">История</span>
+      </a>
+    </nav>    
+    <nav class="bottom s surface-container">
+      <a class="active" data-view-mirror="filters" tabindex="0">
+        <i>filter_alt</i>
+        <span data-i18n="nav_filters">Фильтры</span>
+      </a>
+      <a data-view-mirror="params" tabindex="0">
+        <i>tune</i>
+        <span data-i18n="nav_params">Параметры</span>
+      </a>
+      <a data-view-mirror="history" tabindex="0">
+        <i>history</i>
+        <span data-i18n="nav_history">История</span>
+      </a>
+    </nav>    
+    <main id="main" class="responsive bt-main">      
+      <header class="transparent no-padding bt-page-header" id="page-header">
+        <nav class="wrap">
+          <h5 class="max" id="current-view-title" data-i18n="nav_filters">Фильтры</h5>
+          <div class="row no-space bt-top-actions" id="topbar-config-actions">
+            <nav class="group connected">
+              <button type="button" class="left-round fill" id="import">
+                <i>upload</i>
+                <span data-i18n="btn_import">Импорт</span>
+              </button>
+              <button type="button" class="right-round fill" id="export">
+                <i>download</i>
+                <span data-i18n="btn_export">Экспорт</span>
+              </button>
+            </nav>
+            <button type="button" class="round primary disabled-btn" id="save_btn">
+              <i>save</i>
+              <span data-i18n="btn_save">Сохранить</span>
+            </button>
+            <input type="file" id="myfile" accept="application/json,.json" style="display:none" />
+          </div>
+        </nav>
+        <progress id="global-progress" class="wavy bt-global-progress" style="display:none"></progress>
+      </header>      
+      <form id="login" style="display:none">
+        <article class="round border surface-container bt-login-card">
+          <nav>
+            <div class="circle small primary-container bt-logo-shape">
+              <i>lock</i>
+            </div>
+            <h6 class="max" data-i18n="login_title">Вход в настройки</h6>
+          </nav>
+          <div class="space"></div>
+          <div class="field label border round">
+            <input id="pass_login" type="password" autocomplete="off" />
+            <label for="pass_login" data-i18n="login_password">Пароль</label>
+          </div>
+          <nav class="right-align">
+            <span class="error-text max left-align" id="status_login"></span>
+            <button type="submit" id="send_login" class="round">
+              <i>login</i>
+              <span data-i18n="login_btn">Войти</span>
+            </button>
+          </nav>
+        </article>
+      </form>      
+      <form id="options" style="display:none">        
+        <section id="panel-filters">
+          <div class="bt-groups-bar" id="bt-groups-bar">
+            <span class="bt-groups-label" data-i18n="groups_label">Группы:</span>
+            <div class="bt-groups-list" id="bt-groups-list"></div>
+            <button type="button" class="chip round" id="btn-add-rule-group">
+              <i>add</i>
+              <span data-i18n="groups_add">Новая группа</span>
+            </button>
+          </div>
+          <div class="tabset" id="tabbed-filters-parent">
+            <div class="bt-filter-chips" id="tabbed-filters-menu">
+              <input type="radio" name="filter-tab" id="tab-title" aria-controls="title-tab-content" checked />
+              <label for="tab-title" class="chip round">
+                <i>title</i>
+                <span data-i18n="tab_title">Название видео</span>
+              </label>
+              <input type="radio" name="filter-tab" id="tab-channel-name" aria-controls="channel-name-tab-content" />
+              <label for="tab-channel-name" class="chip round">
+                <i>person</i>
+                <span data-i18n="tab_channel_name">Имя канала</span>
+              </label>
+              <input type="radio" name="filter-tab" id="tab-video-id" aria-controls="videoid-tab-content" />
+              <label for="tab-video-id" class="chip round">
+                <i>movie</i>
+                <span data-i18n="tab_video_id">ID видео</span>
+              </label>
+              <input type="radio" name="filter-tab" id="tab-channel-id" aria-controls="channelid-tab-content" />
+              <label for="tab-channel-id" class="chip round">
+                <i>badge</i>
+                <span data-i18n="tab_channel_id">ID канала</span>
+              </label>
+              <input type="radio" name="filter-tab" id="tab-comment" aria-controls="comment-tab-content" />
+              <label for="tab-comment" class="chip round">
+                <i>comment</i>
+                <span data-i18n="tab_comment">Комментарии</span>
+              </label>
+              <input type="radio" name="filter-tab" id="tab-subtitle" aria-controls="subtitle-tab-content" />
+              <label for="tab-subtitle" class="chip round">
+                <i>subtitles</i>
+                <span data-i18n="tab_subtitle">Субтитры</span>
+              </label>
+              <input type="radio" name="filter-tab" id="tab-advanced" aria-controls="advanced-tab-content" />
+              <label for="tab-advanced" class="chip round">
+                <i>code</i>
+                <span data-i18n="tab_advanced">JS-фильтр</span>
+              </label>
+            </div>
+            <div class="tab-panels bt-editor-panels" id="tabbed-filters-content">
+              <section id="title-tab-content" class="tab-panel">
+                <article class="round border surface-container-low no-padding bt-editor-card">
+                  <div class="editor-container">
+                    <textarea id="title"></textarea>
+                    <div id="title_resizer" class="cm-resizer"></div>
+                  </div>
+                </article>
+              </section>
+              <section id="channel-name-tab-content" class="tab-panel">
+                <article class="round border surface-container-low no-padding bt-editor-card">
+                  <div class="editor-container">
+                    <textarea id="channelName"></textarea>
+                    <div id="channelName_resizer" class="cm-resizer"></div>
+                  </div>
+                </article>
+              </section>
+              <section id="videoid-tab-content" class="tab-panel">
+                <article class="round border surface-container-low no-padding bt-editor-card">
+                  <div class="editor-container">
+                    <textarea id="videoId"></textarea>
+                    <div id="videoId_resizer" class="cm-resizer"></div>
+                  </div>
+                </article>
+              </section>
+              <section id="channelid-tab-content" class="tab-panel">
+                <article class="round border surface-container-low no-padding bt-editor-card">
+                  <div class="editor-container">
+                    <textarea id="channelId"></textarea>
+                    <div id="channelId_resizer" class="cm-resizer"></div>
+                  </div>
+                </article>
+              </section>
+              <section id="comment-tab-content" class="tab-panel">
+                <article class="round border surface-container-low no-padding bt-editor-card">
+                  <div class="editor-container">
+                    <textarea id="comment"></textarea>
+                    <div id="comment_resizer" class="cm-resizer"></div>
+                  </div>
+                </article>
+              </section>
+              <section id="subtitle-tab-content" class="tab-panel">
+                <article class="round border surface-container-low bt-inline-bar">
+                  <nav>
+                    <i>subtitles</i>
+                    <span class="max" data-i18n="opt_sub_check" data-i18n-title="tip_sub_check" title="Проверяет субтитры открытого видео и выводит предупреждение с тайм-кодами">Проверка по тексту субтитров</span>
+                    <label class="switch icon">
+                      <input id="sub_check_enabled" type="checkbox" checked />
+                      <span><i>close</i><i>done</i></span>
+                    </label>
+                  </nav>
+                </article>
+                <article class="round border surface-container-low no-padding bt-editor-card">
+                  <div class="editor-container">
+                    <textarea id="subtitle"></textarea>
+                    <div id="subtitle_resizer" class="cm-resizer"></div>
+                  </div>
+                </article>
+              </section>
+              <section id="advanced-tab-content" class="tab-panel">
+                <article class="round border surface-container-low bt-inline-bar">
+                  <nav>
+                    <i>code</i>
+                    <span class="max" data-i18n="opt_enable_js" data-i18n-title="tip_enable_js" title="Пользовательская функция фильтрации на JavaScript">Включить пользовательский JS-фильтр</span>
+                    <label class="switch icon">
+                      <input id="enable_javascript" type="checkbox" />
+                      <span><i>close</i><i>done</i></span>
+                    </label>
+                  </nav>
+                </article>
+                <div id="advanced_tab" style="display:none">
+                  <article class="round border surface-container-low no-padding bt-editor-card">
+                    <div class="advanced editor-container">
+                      <textarea id="javascript"></textarea>
+                      <div id="javascript_resizer" class="cm-resizer"></div>
+                    </div>
+                  </article>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>        
+        <section id="panel-params" style="display:none">
+          <article class="round border surface-container-low bt-section-card">
+            <h6 class="small" data-i18n="section_general">Общие</h6>
+            <div class="bt-form-grid">
+              <div class="field label suffix border round">
+                <select id="ui_theme">
+                  <option value="dark" data-i18n="theme_dark">Тёмная</option>
+                  <option value="light" data-i18n="theme_light">Светлая</option>
+                </select>
+                <label for="ui_theme" data-i18n="label_theme">Тема</label>
+                <i>arrow_drop_down</i>
+              </div>
+              <div class="field label suffix border round">
+                <select id="ui_lang">
+                  <option value="ru">Русский</option>
+                  <option value="en">English</option>
+                </select>
+                <label for="ui_lang" data-i18n="label_lang">Язык</label>
+                <i>arrow_drop_down</i>
+              </div>
+              <div class="bt-col-span-2">
+                <div class="bt-accent-label" data-i18n="label_accent">Акцентный цвет (Material You)</div>
+                <div class="bt-accent-row" id="accent_swatches">
+                  <button type="button" class="circle small md3-swatch bt-swatch" data-color="#ef4444" style="background:#ef4444" title="#ef4444"></button>
+                  <button type="button" class="circle small md3-swatch bt-swatch" data-color="#6750a4" style="background:#6750a4" title="#6750a4"></button>
+                  <button type="button" class="circle small md3-swatch bt-swatch" data-color="#3b82f6" style="background:#3b82f6" title="#3b82f6"></button>
+                  <button type="button" class="circle small md3-swatch bt-swatch" data-color="#00897b" style="background:#00897b" title="#00897b"></button>
+                  <button type="button" class="circle small md3-swatch bt-swatch" data-color="#10b981" style="background:#10b981" title="#10b981"></button>
+                  <button type="button" class="circle small md3-swatch bt-swatch" data-color="#f59e0b" style="background:#f59e0b" title="#f59e0b"></button>
+                  <button type="button" class="circle small md3-swatch bt-swatch" data-color="#ec4899" style="background:#ec4899" title="#ec4899"></button>
+                  <button type="button" class="circle small border transparent bt-swatch-custom" data-i18n-title="tip_custom_color" title="Свой цвет">
+                    <i>colorize</i>
+                    <input type="color" id="ui_accent_custom" value="#ef4444" />
+                  </button>
+                </div>
+              </div>
+              <div class="field label border round">
+                <input id="pass_save" type="password" autocomplete="off" />
+                <label for="pass_save" data-i18n="label_password">Пароль входа в настройки</label>
+              </div>
+              <div class="field label border round">
+                <input id="block_message" type="text" autocomplete="off" />
+                <label for="block_message" data-i18n="label_block_msg">Сообщение при блокировке</label>
+              </div>
+              <div class="field label border round">
+                <input id="percent_watched_hide" type="number" min="0" max="100" autocomplete="off" />
+                <label for="percent_watched_hide" data-i18n="label_watched_pct">Порог просмотренного (%)</label>
+              </div>
+              <div class="bt-runtime-group">
+                <div class="field label suffix border round bt-runtime-mode">
+                  <select id="vidLength_type">
+                    <option value="block" data-i18n="runtime_block">Блокировать</option>
+                    <option value="allow" data-i18n="runtime_allow">Разрешать</option>
+                  </select>
+                  <label for="vidLength_type" data-i18n="label_runtime">Длительность (сек)</label>
+                  <i>arrow_drop_down</i>
+                </div>
+                <div class="field border round bt-runtime-num">
+                  <input id="vidLength_0" type="number" min="0" max="99999" placeholder="От" />
+                </div>
+                <div class="field border round bt-runtime-num">
+                  <input id="vidLength_1" type="number" min="0" max="99999" placeholder="До" />
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="round border surface-container-low bt-section-card">
+            <h6 class="small" data-i18n="section_behavior">Блокировка</h6>
+            <div class="bt-switches-grid">
+              <div class="bt-switch-row">
+                <div class="bt-switch-label-wrap"><label for="disable_comments" data-i18n="opt_disable_comments">Блокировать комментарии</label><span class="bt-info-anchor" tabindex="0"><i class="tiny">info</i><div class="tooltip top max" data-i18n="tip_disable_comments">Отключает комментарии под обычными роликами и в Shorts</div></span></div>
+                <label class="switch icon"><input id="disable_comments" type="checkbox" /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <div class="bt-switch-label-wrap"><label for="debug_mode" data-i18n="opt_debug_mode">Режим отладки</label><span class="bt-info-anchor" tabindex="0"><i class="tiny">info</i><div class="tooltip top max" data-i18n="tip_debug_mode">Затемняет совпавшие карточки и подсвечивает слова вместо удаления</div></span></div>
+                <label class="switch icon"><input id="debug_mode" type="checkbox" /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <div class="bt-switch-label-wrap"><label for="disable_ai_summary" data-i18n="opt_ai_summary">Блокировать конспект от ИИ</label><span class="bt-info-anchor" tabindex="0"><i class="tiny">info</i><div class="tooltip top max" data-i18n="tip_ai_summary">Скрывает ИИ-конспект и дублирующую строку в поиске</div></span></div>
+                <label class="switch icon"><input id="disable_ai_summary" type="checkbox" /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <div class="bt-switch-label-wrap"><label for="block_ai_labeled" data-i18n="opt_block_ai_labeled">Блокировать ролики с пометкой ИИ</label><span class="bt-info-anchor" tabindex="0"><i class="tiny">info</i><div class="tooltip top max" data-i18n="tip_block_ai_labeled">Скрывает и пропускает ролики с официальной пометкой об ИИ</div></span></div>
+                <label class="switch icon"><input id="block_ai_labeled" type="checkbox" checked /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <div class="bt-switch-label-wrap"><label for="pause_shorts_on_sub_match" data-i18n="opt_pause_shorts_sub">Пауза Shorts при совпадении в субтитрах</label><span class="bt-info-anchor" tabindex="0"><i class="tiny">info</i><div class="tooltip top max" data-i18n="tip_pause_shorts_sub">Ставит Short на паузу, если нашлись слова из фильтра субтитров</div></span></div>
+                <label class="switch icon"><input id="pause_shorts_on_sub_match" type="checkbox" checked /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <div class="bt-switch-label-wrap"><label for="disable_shorts" data-i18n="opt_shorts">Блокировать YouTube Shorts</label><span class="bt-info-anchor" tabindex="0"><i class="tiny">info</i><div class="tooltip top max" data-i18n="tip_shorts">Скрывает полки и ролики Shorts</div></span></div>
+                <label class="switch icon"><input id="disable_shorts" type="checkbox" /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <label for="disable_mixes" data-i18n="opt_mixes">Блокировать авто-плейлисты</label>
+                <label class="switch icon"><input id="disable_mixes" type="checkbox" /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <label for="disable_trending" data-i18n="opt_trending">Блокировать раздел В тренде</label>
+                <label class="switch icon"><input id="disable_trending" type="checkbox" /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <label for="disable_movies" data-i18n="opt_movies">Блокировать YouTube Movies</label>
+                <label class="switch icon"><input id="disable_movies" type="checkbox" /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <label for="autoplay" data-i18n="opt_autoplay">Переходить к следующему видео при блокировке</label>
+                <label class="switch icon"><input id="autoplay" type="checkbox" /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <div class="bt-switch-label-wrap"><label for="suggestions_only" data-i18n="opt_suggestions_only">Разрешить доступ по прямой ссылке</label><span class="bt-info-anchor" tabindex="0"><i class="tiny">info</i><div class="tooltip top max" data-i18n="tip_suggestions_only">Скрывать в выдаче, но открывать по прямой ссылке</div></span></div>
+                <label class="switch icon"><input id="suggestions_only" type="checkbox" /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <div class="bt-switch-label-wrap"><label for="block_feedback" data-i18n="opt_block_feedback">Отправлять «Не интересует» из меню</label><span class="bt-info-anchor" tabindex="0"><i class="tiny">info</i><div class="tooltip top max" data-i18n="tip_block_feedback">Нажимает «Не интересует» при блокировке из контекстного меню</div></span></div>
+                <label class="switch icon"><input id="block_feedback" type="checkbox" /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <div class="bt-switch-label-wrap"><label for="disable_you_there" data-i18n="opt_you_there">Отключить автопаузу</label><span class="bt-info-anchor" tabindex="0"><i class="tiny">info</i><div class="tooltip top max" data-i18n="tip_you_there">Убирает окна о приостановке просмотра</div></span></div>
+                <label class="switch icon"><input id="disable_you_there" type="checkbox" /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <div class="bt-switch-label-wrap"><label for="disable_db_normalize" data-i18n="opt_db_normalize">Отключить нормализацию громкости</label><span class="bt-info-anchor" tabindex="0"><i class="tiny">info</i><div class="tooltip top max" data-i18n="tip_db_normalize">Может вызывать ложное срабатывание детектора блокировщиков рекламы</div></span></div>
+                <label class="switch icon"><input id="disable_db_normalize" type="checkbox" /><span><i>close</i><i>done</i></span></label>
+              </div>
+              <div class="bt-switch-row">
+                <label for="disable_on_history" data-i18n="opt_on_history">Не блокировать в истории просмотра</label>
+                <label class="switch icon"><input id="disable_on_history" type="checkbox" /><span><i>close</i><i>done</i></span></label>
+              </div>
+            </div>
+          </article>
+        </section>
+      </form>      
+      <section id="history-view" style="display:none">
+        <div class="bt-hist-head">
+          <div class="tabs left-align">
+            <a id="hist-tab-videos" class="active" data-hist-tab="videos" tabindex="0">
+              <i>smart_display</i>
+              <span data-i18n="hist_tab_videos">Ролики</span>
+              <div class="badge none" id="hist-count-videos">0</div>
+            </a>
+            <a id="hist-tab-subtitles" data-hist-tab="subtitles" tabindex="0">
+              <i>subtitles</i>
+              <span data-i18n="hist_tab_subtitles">Субтитры</span>
+              <div class="badge none" id="hist-count-subtitles">0</div>
+            </a>
+          </div>
+          <div class="bt-hist-head-actions">
+            <label class="bt-live-toggle" for="history_live_toggle">
+              <span data-i18n="opt_save_history">Запись истории</span>
+              <span class="switch icon">
+                <input id="history_live_toggle" type="checkbox" checked />
+                <span><i>close</i><i>done</i></span>
+              </span>
+            </label>
+            <button type="button" id="btn_open_export_history" class="round fill">
+              <i>download</i>
+              <span data-i18n="btn_export_history">Экспорт</span>
+            </button>
+            <button type="button" id="btn_clear_history" class="round border">
+              <i>delete_sweep</i>
+              <span data-i18n="btn_clear_history">Очистить</span>
+            </button>
+          </div>
+        </div>        
+        <div id="hist-panel-videos">
+          <div class="bt-hist-toolbar">
+            <nav class="group connected" id="hist-vid-type-group">
+              <button type="button" class="left-round md3-seg-btn active" data-vid-type="all" data-i18n="hist_filter_all">Все</button>
+              <button type="button" class="md3-seg-btn" data-vid-type="video" data-i18n="hist_filter_regular">Видео</button>
+              <button type="button" class="right-round md3-seg-btn" data-vid-type="shorts" data-i18n="hist_filter_shorts">Shorts</button>
+            </nav>            
+            <div class="bt-rule-ms" id="hist_vid_rule_multiselect">
+              <button type="button" class="border round bt-ms-btn" id="hist_vid_rule_btn" aria-haspopup="true" aria-expanded="false">
+                <i>filter_list</i>
+                <span id="hist_vid_rule_btn_label" data-i18n="hist_rule_all">Все правила</span>
+                <i>arrow_drop_down</i>
+              </button>
+              <article class="round elevate surface-container-high bt-ms-menu" id="hist_vid_rule_menu" style="display:none">
+                <div class="bt-ms-list" id="hist_vid_rule_options">
+                  <label class="checkbox"><input type="checkbox" value="title" /><span data-i18n="tab_title">Название видео</span></label>
+                  <label class="checkbox"><input type="checkbox" value="channelName" /><span data-i18n="tab_channel_name">Имя канала</span></label>
+                  <label class="checkbox"><input type="checkbox" value="videoId" /><span data-i18n="tab_video_id">ID видео</span></label>
+                  <label class="checkbox"><input type="checkbox" value="channelId" /><span data-i18n="tab_channel_id">ID канала</span></label>
+                  <label class="checkbox"><input type="checkbox" value="aiLabeled" /><span data-i18n="hist_rule_ai">Метка ИИ</span></label>
+                  <label class="checkbox"><input type="checkbox" value="vidLength" /><span data-i18n="hist_rule_duration">Длительность</span></label>
+                  <label class="checkbox"><input type="checkbox" value="percentWatched" /><span data-i18n="hist_rule_watched">Просмотрено</span></label>
+                  <label class="checkbox"><input type="checkbox" value="javascript" /><span data-i18n="tab_advanced">JS-фильтр</span></label>
+                  <label class="checkbox"><input type="checkbox" value="contextMenu" /><span data-i18n="hist_rule_manual">Контекстное меню</span></label>
+                </div>
+                <div class="divider"></div>
+                <nav class="bt-ms-footer">
+                  <button type="button" class="transparent link small" id="btn_rule_filter_all" data-i18n="hist_select_all">Выбрать все</button>
+                  <button type="button" class="transparent link small" id="btn_rule_filter_clear" data-i18n="hist_rule_reset">Сбросить</button>
+                </nav>
+              </article>
+            </div>
+            <div class="field suffix border round small bt-toolbar-select">
+              <select id="hist_vid_group_filter">
+                    <option value="all">Все группы</option>
+                  </select>
+                  <i>arrow_drop_down</i>
+                </div>
+                <div class="field border round small suffix bt-toolbar-select">
+                  <select id="hist_vid_sort">
+                <option value="newest" data-i18n="hist_sort_newest">Сначала новые</option>
+                <option value="oldest" data-i18n="hist_sort_oldest">Сначала старые</option>
+                <option value="shorts_first" data-i18n="hist_sort_shorts">Сначала Shorts</option>
+                <option value="videos_first" data-i18n="hist_sort_videos">Сначала видео</option>
+              </select>
+              <i>arrow_drop_down</i>
+            </div>
+            <div class="field prefix border round small bt-toolbar-search">
+              <i>search</i>
+              <input type="text" id="hist_vid_search" placeholder="Поиск" autocomplete="off" />
+            </div>
+            <button type="button" id="btn_select_all_videos" class="border round" data-i18n="hist_select_all">Выбрать все</button>
+          </div>
+          <div id="hist-videos-list" class="bt-hist-list"></div>
+        </div>        
+        <div id="hist-panel-subtitles" style="display:none">
+          <div class="bt-hist-toolbar">
+            <nav class="group connected" id="hist-sub-type-group">
+              <button type="button" class="left-round md3-seg-btn active" data-sub-type="all" data-i18n="hist_filter_all">Все</button>
+              <button type="button" class="md3-seg-btn" data-sub-type="video" data-i18n="hist_filter_regular">Видео</button>
+              <button type="button" class="right-round md3-seg-btn" data-sub-type="shorts" data-i18n="hist_filter_shorts">Shorts</button>
+            </nav>
+            <div class="field suffix border round small bt-toolbar-select">
+              <select id="hist_sub_sort">
+                <option value="newest" data-i18n="hist_sort_newest">Сначала новые</option>
+                <option value="oldest" data-i18n="hist_sort_oldest">Сначала старые</option>
+                <option value="shorts_first" data-i18n="hist_sort_shorts">Сначала Shorts</option>
+                <option value="videos_first" data-i18n="hist_sort_videos">Сначала видео</option>
+              </select>
+              <i>arrow_drop_down</i>
+            </div>
+            <div class="field prefix border round small bt-toolbar-search">
+              <i>search</i>
+              <input type="text" id="hist_sub_search" placeholder="Поиск" autocomplete="off" />
+            </div>
+            <button type="button" id="btn_select_all_subtitles" class="border round" data-i18n="hist_select_all">Выбрать все</button>
+          </div>
+          <div id="hist-subtitles-list" class="bt-hist-list"></div>
+        </div>        
+        <div id="history-export-modal" class="bt-modal-backdrop" style="display:none">
+          <article class="round elevate surface-container-high bt-modal-dialog" role="dialog" aria-modal="true">
+            <nav class="bt-modal-head">
+              <i>download</i>
+              <h6 class="max" data-i18n="exp_modal_title">Экспорт истории</h6>
+              <div class="badge none" id="exp_records_count_badge">0</div>
+              <button type="button" id="btn_exp_close_top" class="circle transparent"><i>close</i></button>
+            </nav>
+            <div class="bt-modal-body">
+              <div class="bt-form-grid">
+                <div class="field label suffix border round">
+                  <select id="exp_scope">
+                    <option value="single" id="exp_scope_single_opt" data-i18n="exp_scope_single">Только выбранный ролик</option>
+                    <option value="selected" data-i18n="exp_scope_selected">Отмеченные карточки</option>
+                    <option value="filtered" data-i18n="exp_scope_filtered" selected>Текущий список с учётом фильтров</option>
+                    <option value="current_tab" data-i18n="exp_scope_tab">Все записи открытой вкладки</option>
+                    <option value="all_tabs" data-i18n="exp_scope_all">Вся история целиком</option>
+                  </select>
+                  <label for="exp_scope" data-i18n="exp_label_scope">Объём экспорта</label>
+                  <i>arrow_drop_down</i>
+                </div>
+                <div class="field label suffix border round">
+                  <select id="exp_format">
+                    <option value="txt_pretty" data-i18n="exp_fmt_txt_pretty" selected>Текст — читаемый отчёт</option>
+                    <option value="md_list" data-i18n="exp_fmt_md_list">Markdown — список</option>
+                    <option value="md_table" data-i18n="exp_fmt_md_table">Markdown — таблица</option>
+                    <option value="txt_links" data-i18n="exp_fmt_txt_links">Текст — только ссылки</option>
+                    <option value="csv" data-i18n="exp_fmt_csv">CSV — таблица</option>
+                    <option value="json" data-i18n="exp_fmt_json">JSON</option>
+                  </select>
+                  <label for="exp_format" data-i18n="exp_label_format">Формат экспорта</label>
+                  <i>arrow_drop_down</i>
+                </div>
+                <div class="field label suffix border round">
+                  <select id="exp_url_fmt">
+                    <option value="standard" data-i18n="exp_url_standard" selected>youtube.com/watch</option>
+                    <option value="short" data-i18n="exp_url_short">youtu.be</option>
+                    <option value="shorts_aware" data-i18n="exp_url_shorts">Разделять /watch и /shorts/</option>
+                  </select>
+                  <label for="exp_url_fmt" data-i18n="exp_label_url_fmt">Формат ссылок</label>
+                  <i>arrow_drop_down</i>
+                </div>
+                <div class="bt-runtime-group">
+                  <div class="field label suffix border round" style="flex:1">
+                    <select id="exp_date_fmt">
+                      <option value="locale" data-i18n="exp_date_locale" selected>ДД.ММ.ГГГГ ЧЧ:ММ</option>
+                      <option value="date_only" data-i18n="exp_date_only">Только дата</option>
+                      <option value="iso" data-i18n="exp_date_iso">ISO 8601</option>
+                    </select>
+                    <label for="exp_date_fmt" data-i18n="exp_label_date_fmt">Дата</label>
+                    <i>arrow_drop_down</i>
+                  </div>
+                  <div class="field label suffix border round" style="flex:1">
+                    <select id="exp_rule_len">
+                      <option value="short_80" data-i18n="exp_rule_short80" selected>Правило: 80 симв.</option>
+                      <option value="short_40" data-i18n="exp_rule_short40">Правило: 40 симв.</option>
+                      <option value="full" data-i18n="exp_rule_full">Правило: полностью</option>
+                    </select>
+                    <label for="exp_rule_len">Длина правила</label>
+                    <i>arrow_drop_down</i>
+                  </div>
+                </div>
+              </div>
+              <nav class="wrap">
+                <button type="button" class="chip round" data-exp-preset="share" data-i18n="exp_preset_share">Без правил и ID</button>
+                <button type="button" class="chip round" data-exp-preset="full" data-i18n="exp_preset_full">Все поля</button>
+                <button type="button" class="chip round" data-exp-preset="compact" data-i18n="exp_preset_compact">Ролик + канал + ссылка</button>
+                <button type="button" class="chip round" data-exp-preset="links_only" data-i18n="exp_preset_links">Только ссылки</button>
+              </nav>
+              <div class="bt-exp-checks" id="exp_fields_grid">
+                <label class="checkbox"><input type="checkbox" data-exp-col="title" checked /><span data-i18n="exp_col_title">Название ролика</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="videoUrl" checked /><span data-i18n="exp_col_video_url">Ссылка на ролик</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="channelName" checked /><span data-i18n="exp_col_channel_name">Имя канала</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="channelUrl" /><span data-i18n="exp_col_channel_url">Ссылка на канал</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="contentType" checked /><span data-i18n="exp_col_type">Формат ролика</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="duration" checked /><span data-i18n="exp_col_duration">Длительность</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="matchedWord" checked /><span data-i18n="exp_col_matched_word">Совпавшее слово</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="ruleType" checked /><span data-i18n="exp_col_rule_type">Категория фильтра</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="rule" /><span data-i18n="exp_col_rule">Сработавшее правило</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="timecodes" checked /><span data-i18n="exp_col_timecodes">Таймкоды и цитаты</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="summary" checked /><span data-i18n="exp_col_summary">Сводка по субтитрам</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="timestamp" checked /><span data-i18n="exp_col_timestamp">Время срабатывания</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="videoId" /><span data-i18n="exp_col_video_id">ID видео</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="channelId" /><span data-i18n="exp_col_channel_id">ID канала</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="viewCount" /><span data-i18n="exp_col_views">Просмотры и дата</span></label>
+                <label class="checkbox"><input type="checkbox" data-exp-col="thumbnail" /><span data-i18n="exp_col_thumb">Ссылка на обложку</span></label>
+              </div>
+              <div class="bt-exp-extra">
+                <label class="checkbox"><input type="checkbox" id="exp_opt_header" checked /><span data-i18n="exp_opt_header">Заголовок со сводкой</span></label>
+                <label class="checkbox"><input type="checkbox" id="exp_opt_numbered" checked /><span data-i18n="exp_opt_numbered">Нумерация</span></label>
+                <label class="checkbox"><input type="checkbox" id="exp_opt_pretty_json" checked /><span data-i18n="exp_opt_pretty_json">Отступы в JSON</span></label>
+              </div>
+              <div class="field textarea border round">
+                <textarea id="exp_preview_area" readonly></textarea>
+              </div>
+            </div>
+            <nav class="right-align bt-modal-foot">
+              <button type="button" id="btn_exp_close" class="transparent link" data-i18n="exp_btn_close">Закрыть</button>
+              <button type="button" id="btn_exp_copy" class="round fill">
+                <i>content_copy</i>
+                <span data-i18n="exp_btn_copy">Скопировать</span>
+              </button>
+              <button type="button" id="btn_exp_download" class="round">
+                <i>download</i>
+                <span data-i18n="exp_btn_download">Скачать</span>
+              </button>
+            </nav>
+          </article>
+        </div>
+      </section>
+    </main>    
+    <div id="status_save" class="snackbar primary"></div>
+    <script defer type="text/javascript" src="cm/codemirror.js"></script>
+    <script defer type="text/javascript" src="cm/matchbrackets.js"></script>
+    <script defer type="text/javascript" src="cm/active-line.js"></script>
+    <script defer type="text/javascript" src="cm/closebrackets.js"></script>
+    <script defer type="text/javascript" src="cm/search.js"></script>
+    <script defer type="text/javascript" src="cm/searchcursor.js"></script>
+    <script defer type="text/javascript" src="cm/match-highlighter.js"></script>
+    <script defer type="text/javascript" src="cm/dialog.js"></script>
+    <script defer type="text/javascript" src="cm/fullscreen.js"></script>
+    <script defer type="text/javascript" src="cm/javascript.js"></script>
+    <script defer type="text/javascript" src="cm/simple.js"></script>
+    <script defer type="text/javascript" src="cm-syntax.js"></script>
+    <script defer type="text/javascript" src="options.js"></script>
+  </body>
+</html>
