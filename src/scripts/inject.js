@@ -1066,6 +1066,35 @@
     };
   }
 
+  function emitCommentTriggerHistory(meta) {
+    if (!storageData || (storageData.options && storageData.options.save_history === false)) return;
+    if (!meta) return;
+    const commentText = String(meta.commentText || '').trim();
+    const authorName = String(meta.authorName || '').trim();
+    const authorChannelId = String(meta.authorChannelId || '').trim();
+    if (!commentText && !authorName && !authorChannelId) return;
+
+    const vid = String(meta.videoId || getCurrentVideoId() || '').trim();
+    const saved = (vid && window.__bt_video_meta && window.__bt_video_meta[vid]) ? window.__bt_video_meta[vid] : {};
+    const videoTitle = String(meta.videoTitle || saved.title || '').trim();
+
+    postMessage('logTriggerHistory', {
+      historyType: 'comment',
+      commentId: String(meta.commentId || '').trim(),
+      commentText,
+      authorName,
+      authorChannelId,
+      videoId: vid,
+      videoTitle,
+      isShort: !!(meta.isShort !== undefined ? meta.isShort : window.location.pathname.startsWith('/shorts/')),
+      publishedTime: String(meta.publishedTime || '').trim(),
+      ruleType: meta.ruleType || 'comment',
+      rule: meta.rule || '',
+      matchedWord: meta.matchedWord || '',
+      groupName: (storageData && storageData.ruleGroupMap && meta.rule && storageData.ruleGroupMap[meta.rule]) || ''
+    });
+  }
+
   function emitVideoTriggerHistory(meta) {
     if (!storageData || (storageData.options && storageData.options.save_history === false)) return;
     if (!meta || meta.ruleType === 'alreadyBlocked') return;
@@ -1408,6 +1437,24 @@
         },
         true
       );
+    }
+
+    if (doBlock && ['commentEntityPayload', 'commentRenderer', 'liveChatTextMessageRenderer'].includes(objectType)) {
+      const commentText = getFlattenByPath(obj, filters.comment) || '';
+      const authorName = getFlattenByPath(obj, filters.channelName) || '';
+      const authorChannelId = getFlattenByPath(obj, filters.channelId) || '';
+      const commentId = obj?.properties?.commentId || obj?.commentId || '';
+      const publishedTime = obj?.properties?.publishedTime || getFlattenByPath(obj, ['publishedTimeText']) || '';
+      emitCommentTriggerHistory({
+        commentId,
+        commentText: Array.isArray(commentText) ? commentText.join(' ') : String(commentText),
+        authorName: Array.isArray(authorName) ? authorName[0] : String(authorName),
+        authorChannelId: Array.isArray(authorChannelId) ? authorChannelId[0] : String(authorChannelId),
+        publishedTime: Array.isArray(publishedTime) ? publishedTime[0] : String(publishedTime),
+        ruleType: matchedRuleType || 'comment',
+        rule: matchedRuleRaw || '',
+        matchedWord: matchedWordStr || ''
+      });
     }
 
     if (doBlock && objectType === 'commentEntityPayload') {
@@ -2309,7 +2356,7 @@
     if (!Array.isArray(arr) || arr.length === 0) return false;
     return arr.every(item => {
       const runs = item?.messageRenderer?.text?.runs;
-      return Array.isArray(runs) && runs.some(r => typeof r?.text === 'string' && r.text.includes('Blocktube'));
+      return Array.isArray(runs) && runs.some(r => typeof r?.text === 'string' && (r.text.includes('AntiShit') || r.text.includes('Blocktube')));
     });
   }
 
@@ -2362,6 +2409,33 @@
     return isAllowed ? 'Скрыть комментарии' : 'Показать комментарии';
   }
 
+  function updateMenuServiceItemLabel(el, label) {
+    if (!el) return;
+    const textObj = { runs: [{ text: label }] };
+    try {
+      if (el.data && typeof el.data === 'object') {
+        el.data = Object.assign({}, el.data, { text: textObj, _btCommentsToggle: true });
+      }
+    } catch (e) {}
+    const fs = el.querySelector('yt-formatted-string.title, yt-formatted-string');
+    if (fs) {
+      try {
+        fs.text = textObj;
+        fs.removeAttribute('is-empty');
+      } catch (e) {}
+    }
+  }
+
+  function isCommentsToggleMenuItemElement(el) {
+    if (!el) return false;
+    if (el.data && (el.data._btCommentsToggle || el.data?.icon?.iconType === 'COMMENT')) {
+      return true;
+    }
+    const fs = el.querySelector('yt-formatted-string.title, yt-formatted-string');
+    const txt = fs ? (fs.textContent || '').trim() : '';
+    return ['Показать комментарии', 'Скрыть комментарии', 'Show comments', 'Hide comments'].includes(txt);
+  }
+
   function syncWatchMenuCommentsItem(videoId) {
     if (!window.location.pathname.startsWith('/watch')) return;
     const vid = videoId || getCurrentVideoId();
@@ -2373,15 +2447,18 @@
       const idx = items.findIndex(item => {
         const msir = item && item.menuServiceItemRenderer;
         if (!msir) return false;
-        if (msir._btCommentsToggle) return true;
+        if (msir._btCommentsToggle || msir?.icon?.iconType === 'COMMENT') return true;
         const txt = (msir.text?.runs?.[0]?.text || '').trim();
         return ['Показать комментарии', 'Скрыть комментарии', 'Show comments', 'Hide comments'].includes(txt);
       });
 
       if (disableComments) {
         if (idx >= 0) {
-          items[idx].menuServiceItemRenderer.text = { runs: [{ text: label }] };
-          items[idx].menuServiceItemRenderer._btCommentsToggle = true;
+          items[idx].menuServiceItemRenderer = Object.assign({}, items[idx].menuServiceItemRenderer, {
+            text: { runs: [{ text: label }] },
+            icon: { iconType: 'COMMENT' },
+            _btCommentsToggle: true
+          });
           return true;
         }
         items.push({
@@ -2412,17 +2489,12 @@
     });
 
     document.querySelectorAll('ytd-menu-popup-renderer tp-yt-paper-listbox#items ytd-menu-service-item-renderer').forEach(el => {
-      const fs = el.querySelector('yt-formatted-string.title, yt-formatted-string');
-      const txt = fs ? (fs.textContent || '').trim() : '';
-      if (['Показать комментарии', 'Скрыть комментарии', 'Show comments', 'Hide comments'].includes(txt)) {
+      if (isCommentsToggleMenuItemElement(el)) {
         if (!disableComments) {
           el.style.display = 'none';
         } else {
           el.style.display = '';
-          if (fs) fs.textContent = label;
-          if (el.data && el.data.text && Array.isArray(el.data.text.runs) && el.data.text.runs[0]) {
-            el.data.text.runs[0].text = label;
-          }
+          updateMenuServiceItemLabel(el, label);
         }
       }
     });
@@ -2531,6 +2603,45 @@
     }
   }
 
+  function hideCommentsToDisabledMessage() {
+    const disabledItemSection = {
+      sectionIdentifier: 'comment-item-section',
+      contents: [createDisabledCommentsMessageRenderer()]
+    };
+
+    if (window.location.pathname.startsWith('/shorts/')) {
+      const panels = document.querySelectorAll('ytd-engagement-panel-section-list-renderer');
+      panels.forEach(panel => {
+        const tid = (panel.getAttribute('target-id') || panel.getAttribute('panel-identifier') || '').toLowerCase();
+        const titleEl = panel.querySelector('#header #title-text');
+        const titleTxt = titleEl ? (titleEl.textContent || '').trim().toLowerCase() : '';
+        if (!tid.includes('comment') && titleTxt !== 'комментарии' && titleTxt !== 'comments') return;
+
+        const sectionListEl = panel.querySelector('ytd-section-list-renderer');
+        if (sectionListEl) {
+          try {
+            sectionListEl.style.removeProperty('display');
+            delete sectionListEl.dataset.btCommentsHidden;
+            sectionListEl.data = { contents: [{ itemSectionRenderer: deepClone(disabledItemSection) }] };
+          } catch (e) {}
+        }
+      });
+      return;
+    }
+
+    const watchComments = document.querySelector('ytd-comments#comments');
+    if (watchComments) {
+      const sectionsEl = watchComments.querySelector('ytd-item-section-renderer#sections');
+      if (sectionsEl) {
+        try {
+          sectionsEl.style.removeProperty('display');
+          delete sectionsEl.dataset.btCommentsHidden;
+          sectionsEl.data = deepClone(disabledItemSection);
+        } catch (e) {}
+      }
+    }
+  }
+
   function setVideoCommentsAllowed(videoId, allow, openPanelIfShorts = false) {
     const vid = videoId || getCurrentVideoId();
     if (!vid) return;
@@ -2541,6 +2652,7 @@
       restoreCommentsForVideo(vid, openPanelIfShorts);
     } else {
       allowedCommentsVideos.delete(vid);
+      hideCommentsToDisabledMessage();
       postMessage('commentsOverrideChanged', { videoId: vid, allowed: false });
     }
     syncWatchMenuCommentsItem(vid);
@@ -2551,8 +2663,13 @@
     const msgData = createDisabledCommentsMessageRenderer().messageRenderer;
     document.querySelectorAll('#bt-disabled-comments-msg ytd-message-renderer, .bt-disabled-comments-panel-msg ytd-message-renderer').forEach(el => {
       try {
-        if (!el.data || !el.textContent || !el.textContent.includes('Blocktube')) {
+        if (!el.data || !el.textContent || !el.textContent.includes('AntiShit')) {
           el.data = deepClone(msgData);
+        }
+        const fs = el.querySelector('yt-formatted-string#message, yt-formatted-string');
+        if (fs && !(fs.textContent || '').includes('AntiShit')) {
+          fs.text = deepClone(msgData.text);
+          fs.removeAttribute('is-empty');
         }
       } catch (e) {}
     });
@@ -2560,7 +2677,7 @@
 
   function createDisabledCommentsMessageRenderer() {
     const isEn = storageData && storageData.uiLang === 'en';
-    const msgText = isEn ? 'Comments are turned off by Blocktube. ' : 'Комментарии отключены Blocktube. ';
+    const msgText = isEn ? 'Comments are turned off by AntiShit. ' : 'Комментарии отключены AntiShit. ';
     const learnMoreText = isEn ? 'Learn more' : 'Подробнее…';
     const supportUrl = isEn
       ? 'https://support.google.com/youtube/answer/9706180?hl=en'
@@ -3795,17 +3912,12 @@
     const { isDataFromRightHandSide, menuAction } = getActionMenuData(this);
     const trimmedAction = menuAction.trim();
 
-    if (['Показать комментарии', 'Скрыть комментарии', 'Show comments', 'Hide comments'].includes(trimmedAction)) {
+    if (isCommentsToggleMenuItemElement(this) || ['Показать комментарии', 'Скрыть комментарии', 'Show comments', 'Hide comments'].includes(trimmedAction)) {
       const vid = getCurrentVideoId();
       if (vid) {
         const nextAllowed = !allowedCommentsVideos.has(vid);
         setVideoCommentsAllowed(vid, nextAllowed, false);
-        const nextLabel = getCommentsToggleLabel(vid);
-        const fs = this.querySelector('yt-formatted-string.title, yt-formatted-string');
-        if (fs) fs.textContent = nextLabel;
-        if (this.data && this.data.text && Array.isArray(this.data.text.runs) && this.data.text.runs[0]) {
-          this.data.text.runs[0].text = nextLabel;
-        }
+        updateMenuServiceItemLabel(this, getCommentsToggleLabel(vid));
       }
       const dropdown = this.closest('tp-yt-iron-dropdown');
       if (dropdown) dropdown.style.display = 'none';

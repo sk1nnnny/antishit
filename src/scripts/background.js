@@ -170,11 +170,12 @@ let storage = createDefaultStorage();
 
 function normalizeTriggerHistory(raw) {
   if (!raw || typeof raw !== 'object') {
-    return { videos: [], subtitles: [] };
+    return { videos: [], subtitles: [], comments: [] };
   }
   return {
     videos: Array.isArray(raw.videos) ? raw.videos.slice(0, MAX_HISTORY_ITEMS) : [],
-    subtitles: Array.isArray(raw.subtitles) ? raw.subtitles.slice(0, MAX_HISTORY_ITEMS) : []
+    subtitles: Array.isArray(raw.subtitles) ? raw.subtitles.slice(0, MAX_HISTORY_ITEMS) : [],
+    comments: Array.isArray(raw.comments) ? raw.comments.slice(0, MAX_HISTORY_ITEMS) : []
   };
 }
 
@@ -236,6 +237,15 @@ async function enrichFromOembed(videoId) {
 
     updateList(triggerHistory.videos);
     updateList(triggerHistory.subtitles);
+    if (Array.isArray(triggerHistory.comments)) {
+      for (let i = 0; i < triggerHistory.comments.length; i++) {
+        const item = triggerHistory.comments[i];
+        if (item.videoId === videoId && !item.videoTitle && title) {
+          item.videoTitle = title;
+          updated = true;
+        }
+      }
+    }
 
     if (updated) {
       scheduleSaveTriggerHistory();
@@ -323,6 +333,67 @@ function recordTriggerHistory(payload) {
   const duration = String(payload.duration || '').trim();
   const publishedTime = resolvePublishedDate(payload.publishedTime, now);
   const thumbnail = payload.thumbnail || (validVideoId ? `https://i.ytimg.com/vi/${validVideoId}/mqdefault.jpg` : '');
+
+  if (payload.historyType === 'comment') {
+    const commentText = String(payload.commentText || payload.text || '').trim();
+    const authorName = String(payload.authorName || payload.channelName || '').replace(/\s+/g, ' ').trim();
+    const authorChannelId = String(payload.authorChannelId || payload.channelId || '').trim();
+    const commentId = String(payload.commentId || '').trim();
+    const videoTitle = String(payload.videoTitle || payload.title || '').trim();
+    if (!commentText && !authorName && !authorChannelId) return;
+
+    const ruleType = String(payload.ruleType || 'comment').trim();
+    const rule = String(payload.rule || '').trim();
+    const matchedWord = String(payload.matchedWord || '').trim();
+    const groupName = String(payload.groupName || (storage && storage.ruleGroupMap && rule && storage.ruleGroupMap[rule]) || '').trim();
+
+    if (!Array.isArray(triggerHistory.comments)) triggerHistory.comments = [];
+    const existingIdx = triggerHistory.comments.findIndex(item =>
+      (commentId && item.commentId === commentId) ||
+      (!commentId && item.commentText === commentText && item.authorName === authorName && item.videoId === validVideoId)
+    );
+
+    if (existingIdx !== -1) {
+      const existing = triggerHistory.comments[existingIdx];
+      if (commentText && !existing.commentText) existing.commentText = commentText;
+      if (authorName && !existing.authorName) existing.authorName = authorName;
+      if (authorChannelId && !existing.authorChannelId) existing.authorChannelId = authorChannelId;
+      if (videoTitle && !existing.videoTitle) existing.videoTitle = videoTitle;
+      if (rule && !existing.rule) {
+        existing.rule = rule;
+        existing.ruleType = ruleType;
+      }
+      if (matchedWord && !existing.matchedWord) existing.matchedWord = matchedWord;
+      if (groupName && !existing.groupName) existing.groupName = groupName;
+    } else {
+      const newEntry = {
+        id: `cmt_${now}_${Math.random().toString(36).slice(2, 7)}`,
+        timestamp: now,
+        commentId,
+        commentText,
+        authorName,
+        authorChannelId,
+        videoId: validVideoId,
+        videoTitle,
+        isShort,
+        publishedTime,
+        ruleType,
+        rule,
+        matchedWord,
+        groupName
+      };
+      triggerHistory.comments.unshift(newEntry);
+      if (triggerHistory.comments.length > MAX_HISTORY_ITEMS) {
+        triggerHistory.comments.length = MAX_HISTORY_ITEMS;
+      }
+    }
+
+    scheduleSaveTriggerHistory();
+    if (validVideoId && !videoTitle) {
+      enrichFromOembed(validVideoId);
+    }
+    return;
+  }
 
   if (payload.historyType === 'subtitle') {
     if (!validVideoId && !title) return;
@@ -593,8 +664,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         triggerHistory.videos = [];
       } else if (target === 'subtitles') {
         triggerHistory.subtitles = [];
+      } else if (target === 'comments') {
+        triggerHistory.comments = [];
       } else {
-        triggerHistory = { videos: [], subtitles: [] };
+        triggerHistory = { videos: [], subtitles: [], comments: [] };
       }
       isSavingHistory = true;
       chrome.storage.local.set({ triggerHistory }, () => {
@@ -604,7 +677,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return true;
     }
     case 'deleteTriggerHistoryItem': {
-      const target = msg.target === 'subtitles' ? 'subtitles' : 'videos';
+      const target = (msg.target === 'subtitles' || msg.target === 'comments') ? msg.target : 'videos';
       const itemId = msg.id;
       if (itemId && Array.isArray(triggerHistory[target])) {
         triggerHistory[target] = triggerHistory[target].filter(item => item.id !== itemId);

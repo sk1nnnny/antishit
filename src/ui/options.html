@@ -402,6 +402,11 @@
               <span data-i18n="hist_tab_subtitles">Субтитры</span>
               <div class="badge none" id="hist-count-subtitles">0</div>
             </a>
+            <a id="hist-tab-comments" data-hist-tab="comments" tabindex="0">
+              <i>comment</i>
+              <span data-i18n="hist_tab_comments">Комментарии</span>
+              <div class="badge none" id="hist-count-comments">0</div>
+            </a>
           </div>
           <div class="bt-hist-head-actions">
             <label class="bt-live-toggle" for="history_live_toggle">
@@ -499,6 +504,30 @@
             <button type="button" id="btn_select_all_subtitles" class="border round" data-i18n="hist_select_all">Выбрать все</button>
           </div>
           <div id="hist-subtitles-list" class="bt-hist-list"></div>
+        </div>
+        <div id="hist-panel-comments" style="display:none">
+          <div class="bt-hist-toolbar">
+            <nav class="group connected" id="hist-cmt-type-group">
+              <button type="button" class="left-round md3-seg-btn active" data-cmt-type="all" data-i18n="hist_filter_all">Все</button>
+              <button type="button" class="md3-seg-btn" data-cmt-type="video" data-i18n="hist_filter_regular">Видео</button>
+              <button type="button" class="right-round md3-seg-btn" data-cmt-type="shorts" data-i18n="hist_filter_shorts">Shorts</button>
+            </nav>
+            <div class="field suffix border round small bt-toolbar-select">
+              <select id="hist_cmt_sort">
+                <option value="newest" data-i18n="hist_sort_newest">Сначала новые</option>
+                <option value="oldest" data-i18n="hist_sort_oldest">Сначала старые</option>
+                <option value="shorts_first" data-i18n="hist_sort_shorts">Сначала Shorts</option>
+                <option value="videos_first" data-i18n="hist_sort_videos">Сначала видео</option>
+              </select>
+              <i>arrow_drop_down</i>
+            </div>
+            <div class="field prefix border round small bt-toolbar-search">
+              <i>search</i>
+              <input type="text" id="hist_cmt_search" placeholder="Поиск" autocomplete="off" />
+            </div>
+            <button type="button" id="btn_select_all_comments" class="border round" data-i18n="hist_select_all">Выбрать все</button>
+          </div>
+          <div id="hist-comments-list" class="bt-hist-list"></div>
         </div>        
         <div id="history-export-modal" class="bt-modal-backdrop" style="display:none">
           <article class="round elevate surface-container-high bt-modal-dialog" role="dialog" aria-modal="true">
