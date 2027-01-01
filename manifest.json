@@ -47,8 +47,7 @@
   },
   "permissions": [
     "storage",
-    "unlimitedStorage",
-    "activeTab"
+    "unlimitedStorage"
   ],
   "host_permissions": [
     "https://www.youtube.com/*",

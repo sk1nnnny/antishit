@@ -547,3 +547,10 @@ html:not([dark]) .bt-shorts-sheet-item:hover .ytListItemViewModelContainer {
 html:not([dark]) .bt-shorts-sheet-item:active .ytListItemViewModelContainer {
   background-color: rgba(0, 0, 0, 0.12) !important;
 }
+
+html.bt-hide-ai-chat .you-chat-entrypoint-button,
+html.bt-hide-ai-chat yt-button-view-model:has(.you-chat-entrypoint-button),
+html.bt-hide-ai-chat button-view-model:has(.you-chat-entrypoint-button),
+html.bt-hide-ai-chat .ytVideoDescriptionYouchatSectionViewModelHost {
+  display: none !important;
+}

@@ -1,49 +1,48 @@
-# AntiShit
+<p align="center">
+<img src="assets/icons/128.png" width="80" height="80" alt="AntiShit" />
+</p>
 
-[Русская версия](README.ru.md)
+<h1 align="center">AntiShit</h1>
 
-Browser extension (Manifest V3) for filtering YouTube content. Based on [BlockTube](https://github.com/amitbl/blocktube) with reworked filtering logic and a Material Design 3 interface.
+<p align="center">
+YouTube content filter extension. Fork of <a href="https://github.com/amitbl/blocktube">BlockTube</a>.
+</p>
 
-## What was changed compared to BlockTube
+<p align="center">
+<a href="README.ru.md">Русская версия</a>
+</p>
 
-- **UI**: rebuilt options and popup pages with Material Design 3 (BeerCSS), dark/light themes, custom accent color, Russian and English localization.
-- **Shorts filtering**: intercepts `reel_watch_sequence` and `reel_item_watch` responses to remove blocked Shorts before playback, auto-skips blocked active Shorts, and adds native context menu items (Block channel, Block video) in the Shorts player.
-- **Subtitle filtering**: checks video and Shorts subtitles locally against regex rules (`Subtitle` tab, falls back to `Video title` rules if empty), shows matched timecodes with quotes in a banner, and can pause Shorts on match.
-- **Comments blocking**: disables comments under regular videos and in Shorts panels with a per-video toggle to show/hide comments from the YouTube three-dot menu (watch page and Shorts) or the Shorts comments panel header.
-- **AI content filters**: option to hide YouTube AI-generated video summaries and block videos/Shorts with YouTube's altered/synthetic content label.
-- **Trigger history**: logs blocked videos and subtitle matches with filtering by rule/type and export (TXT, JSON, CSV).
-- **Rule groups**: group and toggle sets of filter rules in the editor.
-- **Debug mode**: fades matched cards and highlights matched words instead of hiding them, with console logging.
-- **Cyrillic `\b` support**: regex word boundaries work with Cyrillic characters.
-- **Manifest V3**: uses MV3 service worker and `world: "MAIN"` content scripts.
+<p align="center">
+<img src="docs/screenshots/card-1-settings.png" alt="Blocking and AI filters" width="100%" />
+</p>
+<p align="center">
+<img src="docs/screenshots/card-2-filters.png" alt="Rule groups and regex filters" width="100%" />
+</p>
+<p align="center">
+<img src="docs/screenshots/card-3-history.png" alt="Trigger history" width="100%" />
+</p>
+<p align="center">
+<img src="docs/screenshots/card-4-youtube.png" alt="Clean YouTube UI" width="100%" />
+</p>
 
-## Filter types
+## Install
 
-- Video title (regex)
-- Channel name (regex)
-- Video ID
-- Channel ID / handle
-- Comments (regex)
-- Subtitles (regex)
-- Video duration (min/max seconds, allow or block mode)
-- Watched percentage threshold
-- Custom JavaScript filter function
-- Quick toggles: Shorts, Mixes, Trending, YouTube Movies, AI summaries, AI-labeled videos, comments
+1. Download or clone this repository.
 
-## Installation
+2. Open `chrome://extensions/` in a Chromium-based browser.
 
-1. Clone or download this repository.
-2. Open `chrome://extensions/` (or your Chromium-based browser's extensions page).
 3. Enable **Developer mode**.
-4. Click **Load unpacked** and select the project root directory.
+
+4. Click **Load unpacked** and select the project root folder.
 
 ## Filter syntax
 
-- One rule per line.
-- Lines starting with `//` are comments.
-- Regular expressions are supported (case-insensitive by default; use `/pattern/flags` for explicit flags).
-- Right-click or open the three-dot menu on any video, Short, or comment on YouTube to block a channel or video directly.
+* One rule per line. Lines starting with `//` are comments.
+
+* Plain text matches case-insensitively. Use `/pattern/flags` for explicit regex flags.
+
+* Block channels or videos directly from the YouTube context menu.
 
 ## License
 
-GPL-3.0. See [LICENSE](LICENSE).
+GPL-3.0. Based on [amitbl/blocktube](https://github.com/amitbl/blocktube). See [LICENSE](LICENSE).

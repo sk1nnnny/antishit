@@ -57,9 +57,22 @@
   };
 
   function sendTriggerHistory(payload) {
-    if (!enabled || !payload) return;
+    if (!enabled || !payload) {
+      console.warn('[AntiShit Diag][content] sendTriggerHistory skipped', { enabled, hasPayload: !!payload });
+      return;
+    }
     const opts = (compiledStorage && compiledStorage.options) || (globalStorage && globalStorage.options) || {};
-    if (opts.save_history === false) return;
+    if (!opts.save_history) {
+      console.warn('[AntiShit Diag][content] sendTriggerHistory skipped: save_history === false');
+      return;
+    }
+    console.log('[AntiShit Diag][content] sendTriggerHistory ->', {
+      historyType: payload.historyType,
+      videoId: payload.videoId,
+      title: (payload.title || '').slice(0, 40),
+      hasToken: !!payload.notInterestedToken,
+      hasPort: !!port
+    });
     try {
       if (port) {
         port.postMessage({ type: 'logTriggerHistory', data: payload });
@@ -67,9 +80,12 @@
         chrome.runtime.sendMessage({ type: 'logTriggerHistory', data: payload });
       }
     } catch (e) {
+      console.warn('[AntiShit Diag][content] port.postMessage failed, trying runtime.sendMessage:', e);
       try {
         chrome.runtime.sendMessage({ type: 'logTriggerHistory', data: payload });
-      } catch (err) {}
+      } catch (err) {
+        console.error('[AntiShit Diag][content] runtime.sendMessage FAILED:', err);
+      }
     }
   }
 
@@ -118,6 +134,9 @@
             enabled = msg.data.enabled !== undefined ? !!msg.data.enabled : true;
             storageReady = true;
             utils.sendStorage();
+            if (document.documentElement) {
+              document.documentElement.classList.toggle('bt-hide-ai-chat', !!(enabled && compiledStorage && compiledStorage.options && compiledStorage.options.ai_chat));
+            }
 
             if (isIdentical) break;
 
@@ -149,6 +168,14 @@
           utils.sendReload();
           break;
         }
+        case 'executeNotInterestedFeedback': {
+          window.postMessage({
+            from: 'BLOCKTUBE_CONTENT',
+            type: 'executeNotInterestedFeedback',
+            data: { requestId: msg.requestId, items: msg.items || [] }
+          }, document.location.origin);
+          break;
+        }
         default:
           break;
       }
@@ -178,6 +205,26 @@
       }
       case 'logTriggerHistory': {
         sendTriggerHistory(event.data.data);
+        break;
+      }
+      case 'notInterestedResult': {
+        try {
+          if (port) port.postMessage({ type: 'notInterestedResult', data: event.data.data });
+        } catch (e) {}
+        break;
+      }
+      case 'notInterestedFeedbackResponse': {
+        const d = event.data.data || {};
+        try {
+          if (port) {
+            port.postMessage({
+              type: 'notInterestedFeedbackResponse',
+              requestId: d.requestId,
+              results: d.results || [],
+              error: d.error || ''
+            });
+          }
+        } catch (e) {}
         break;
       }
       case 'ready': {
@@ -1324,7 +1371,7 @@
 
     const activeReel = getActiveReelRenderer();
     if (activeReel) {
-      if (opts.block_ai_labeled !== false && hasAiGeneratedBadgeInActiveShort()) {
+      if (opts.block_ai_labeled && hasAiGeneratedBadgeInActiveShort()) {
         networkBlockedVideoIds.add(videoId);
         const domChEl = activeReel.querySelector('.ytReelChannelBarViewModelChannelName a, #channel-name a');
         const domTEl = activeReel.querySelector('.ytShortsVideoTitleViewModelShortsVideoTitle, h2.title');
@@ -1412,7 +1459,7 @@
     }
 
     const metaMatchesVideo = !meta.videoId || meta.videoId === videoId;
-    if (metaMatchesVideo && opts.block_ai_labeled !== false && meta.isAi) {
+    if (metaMatchesVideo && opts.block_ai_labeled && meta.isAi) {
       networkBlockedVideoIds.add(videoId);
       btContentDebugLog('Проверка Shorts (Bridge)', `[BLOCK] Заблокирован по метаданным ИИ (${videoId})`, meta, true);
       skipToNextVideoOrShort(false);
@@ -1460,7 +1507,7 @@
       return true;
     }
 
-    if (opts.block_ai_labeled !== false && hasAiGeneratedBadgeInActiveShort()) {
+    if (opts.block_ai_labeled && hasAiGeneratedBadgeInActiveShort()) {
       networkBlockedVideoIds.add(videoId);
       btContentDebugLog('Проверка Shorts', `[BLOCK] Заблокирован по DOM-плашке ИИ (${videoId})`, meta, true);
       skipToNextVideoOrShort(false);
@@ -1543,7 +1590,7 @@
     const wrap = document.createElement('div');
     wrap.className = 'bt-shorts-action-wrap';
     wrap.innerHTML = `
-      <button type="button" class="bt-shorts-action-btn" title="BlockTube">
+      <button type="button" class="bt-shorts-action-btn" title="AntiShit">
         <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
       </button>
       <span class="bt-shorts-action-label">${isEn ? 'Block' : 'Блок'}</span>
@@ -2247,19 +2294,23 @@
   async function recordSubtitleTriggerHistory(videoId, subDetails) {
     if (!enabled || !videoId) return;
     const opts = (compiledStorage && compiledStorage.options) || (globalStorage && globalStorage.options) || {};
-    if (opts.save_history === false) return;
+    if (!opts.save_history) return;
 
     const onShorts = isShortsPage();
     let domTitle = '';
     let domChannel = '';
     let domChannelId = '';
     let domDuration = '';
+    let domChannelAvatar = '';
+    const domChannels = [];
 
     if (onShorts) {
       const activeReel = getActiveReelRenderer();
       if (activeReel) {
         const chEl = activeReel.querySelector('.ytReelChannelBarViewModelChannelName a, #channel-name a');
         const tEl = activeReel.querySelector('.ytShortsVideoTitleViewModelShortsVideoTitle, h2.title');
+        const avEl = activeReel.querySelector('.ytReelChannelBarViewModelAvatar img, ytd-reel-player-header-renderer #avatar img, yt-avatar-shape img');
+        if (avEl && avEl.src) domChannelAvatar = avEl.src;
         if (chEl) {
           domChannel = (chEl.textContent || '').trim();
           const href = chEl.getAttribute('href') || '';
@@ -2272,6 +2323,34 @@
       const tEl = document.querySelector('ytd-watch-metadata h1 yt-formatted-string, #above-the-fold #title h1');
       const chEl = document.querySelector('ytd-watch-metadata ytd-channel-name a, #upload-info ytd-channel-name a');
       const durEl = document.querySelector('#movie_player .ytp-time-duration');
+      const ownerEl = document.querySelector('ytd-watch-metadata ytd-video-owner-renderer, #owner');
+      if (ownerEl) {
+        const avImgs = Array.from(ownerEl.querySelectorAll('#avatar img, yt-avatar-stack-view-model img, yt-avatar-shape img'))
+          .map(img => img.src || img.getAttribute('src') || '')
+          .filter(src => src && src.startsWith('http'));
+        if (avImgs[0]) domChannelAvatar = avImgs[0];
+        if (avImgs.length >= 2) {
+          const chLinks = Array.from(ownerEl.querySelectorAll('ytd-channel-name a, a[href^="/@"], a[href^="/channel/"]'));
+          const seenNames = new Set();
+          const uniqueLinks = [];
+          chLinks.forEach((a) => {
+            const name = (a.textContent || '').trim();
+            if (!name || seenNames.has(name)) return;
+            seenNames.add(name);
+            const href = a.getAttribute('href') || '';
+            const m = href.match(/\/channel\/(UC[a-zA-Z0-9_-]+)/);
+            uniqueLinks.push({ name, channelId: m ? m[1] : '' });
+          });
+          const total = Math.max(uniqueLinks.length, avImgs.length);
+          for (let i = 0; i < total; i++) {
+            domChannels.push({
+              name: (uniqueLinks[i] && uniqueLinks[i].name) || '',
+              channelId: (uniqueLinks[i] && uniqueLinks[i].channelId) || '',
+              avatar: avImgs[i] || ''
+            });
+          }
+        }
+      }
       if (tEl) domTitle = (tEl.textContent || '').trim();
       if (chEl) {
         domChannel = (chEl.textContent || '').trim();
@@ -2298,6 +2377,8 @@
       channelId,
       isShort: onShorts,
       thumbnail: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,
+      channelAvatar: domChannelAvatar,
+      channels: domChannels,
       duration,
       viewCount,
       publishedTime,
@@ -2399,7 +2480,7 @@
       };
 
       showBanner(resultPayload);
-      if (isShortsPage() && opts.pause_shorts_on_sub_match !== false && pausedShortsSubVideoId !== videoId) {
+      if (isShortsPage() && opts.pause_shorts_on_sub_match && pausedShortsSubVideoId !== videoId) {
         pausedShortsSubVideoId = videoId;
         const activeReel = getActiveReelRenderer();
         const vidEl = (activeReel && activeReel.querySelector('video')) || document.querySelector('ytd-shorts video, #shorts-player video');
@@ -2464,7 +2545,7 @@
           latestSubtitlesVideoId = v;
 
           const opts = (compiledStorage && compiledStorage.options) || {};
-          if (enabled && opts.sub_check_enabled !== false) {
+          if (enabled && opts.sub_check_enabled) {
             evaluateLocalSubtitles(v, text);
           }
         }
@@ -2563,13 +2644,13 @@
       latestRawSubtitles = prefetched;
       latestSubtitlesVideoId = v;
       const opts = (compiledStorage && compiledStorage.options) || {};
-      if (opts.sub_check_enabled !== false) {
+      if (opts.sub_check_enabled) {
         evaluateLocalSubtitles(v, prefetched);
       }
     }
 
     const opts = (compiledStorage && compiledStorage.options) || {};
-    if (opts.sub_check_enabled !== false) {
+    if (opts.sub_check_enabled) {
       const dwellMs = isShortsPage() ? 2000 : 600;
       watchNavTimer = setTimeout(() => {
         if (getVideoId() === v && !networkBlockedVideoIds.has(v) && !skippedVideosSet.has(v)) {

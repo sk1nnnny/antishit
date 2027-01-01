@@ -11,8 +11,10 @@ let compiledStorage;
 const MAX_HISTORY_ITEMS = 500;
 let triggerHistory = {
   videos: [],
-  subtitles: []
+  subtitles: [],
+  comments: []
 };
+const pendingHistoryPayloads = [];
 let historySaveTimer = null;
 let isSavingHistory = false;
 const oembedPendingIds = new Set();
@@ -64,7 +66,7 @@ function createDefaultStorage() {
       shorts: false,
       movies: false,
       suggestions_only: false,
-      autoplay: true,
+      autoplay: false,
       enable_javascript: false,
       block_message: '',
       block_feedback: false,
@@ -73,11 +75,13 @@ function createDefaultStorage() {
       disable_on_history: false,
       debug_mode: false,
       ai_summary: false,
-      block_ai_labeled: true,
-      sub_check_enabled: true,
-      pause_shorts_on_sub_match: true,
-      save_history: true,
+      ai_chat: false,
+      block_ai_labeled: false,
+      sub_check_enabled: false,
+      pause_shorts_on_sub_match: false,
+      save_history: false,
       disable_comments: false,
+      auto_not_interested: false,
       vidLength_type: 'allow',
       percent_watched_hide: null,
     },
@@ -87,6 +91,7 @@ function createDefaultStorage() {
     uiLang: 'ru',
     ruleGroups: [],
     ruleGroupMap: {},
+    activeRuleGroupId: '',
   };
 }
 
@@ -138,7 +143,7 @@ function normalizeConfig(raw) {
       shorts: !!rawOpts.shorts,
       movies: !!rawOpts.movies,
       suggestions_only: !!rawOpts.suggestions_only,
-      autoplay: rawOpts.autoplay !== undefined ? !!rawOpts.autoplay : true,
+      autoplay: !!rawOpts.autoplay,
       enable_javascript: !!rawOpts.enable_javascript,
       block_message: typeof rawOpts.block_message === 'string' ? rawOpts.block_message : '',
       block_feedback: !!rawOpts.block_feedback,
@@ -147,11 +152,13 @@ function normalizeConfig(raw) {
       disable_on_history: !!rawOpts.disable_on_history,
       debug_mode: !!rawOpts.debug_mode,
       ai_summary: !!rawOpts.ai_summary,
-      block_ai_labeled: rawOpts.block_ai_labeled !== undefined ? !!rawOpts.block_ai_labeled : true,
-      sub_check_enabled: rawOpts.sub_check_enabled !== undefined ? !!rawOpts.sub_check_enabled : true,
-      pause_shorts_on_sub_match: rawOpts.pause_shorts_on_sub_match !== undefined ? !!rawOpts.pause_shorts_on_sub_match : true,
-      save_history: rawOpts.save_history !== undefined ? !!rawOpts.save_history : true,
+      ai_chat: !!rawOpts.ai_chat,
+      block_ai_labeled: !!rawOpts.block_ai_labeled,
+      sub_check_enabled: !!rawOpts.sub_check_enabled,
+      pause_shorts_on_sub_match: !!rawOpts.pause_shorts_on_sub_match,
+      save_history: !!rawOpts.save_history,
       disable_comments: !!rawOpts.disable_comments,
+      auto_not_interested: !!rawOpts.auto_not_interested,
       vidLength_type: rawOpts.vidLength_type === 'block' ? 'block' : 'allow',
       percent_watched_hide: pctHide,
     },
@@ -161,9 +168,102 @@ function normalizeConfig(raw) {
     uiLang: (src.uiLang === 'en' || src.uiLang === 'ru') ? src.uiLang : 'ru',
     ruleGroups: Array.isArray(src.ruleGroups) ? src.ruleGroups : [],
     ruleGroupMap: (src.ruleGroupMap && typeof src.ruleGroupMap === 'object') ? src.ruleGroupMap : {},
+    activeRuleGroupId: typeof src.activeRuleGroupId === 'string' ? src.activeRuleGroupId : '',
   };
 
   return normalized;
+}
+
+const TEXT_FILTER_KEYS = ['title', 'channelName', 'channelId', 'videoId', 'comment', 'subtitle'];
+
+function makeEmptyGroupFilterDataBg() {
+  const obj = {};
+  TEXT_FILTER_KEYS.forEach((k) => { obj[k] = []; });
+  return obj;
+}
+
+function ensureRuleGroupsBg(cfg) {
+  if (!Array.isArray(cfg.ruleGroups) || cfg.ruleGroups.length === 0) {
+    const fd = makeEmptyGroupFilterDataBg();
+    TEXT_FILTER_KEYS.forEach((k) => {
+      fd[k] = Array.isArray(cfg.filterData[k]) ? [...cfg.filterData[k]] : [];
+    });
+    cfg.ruleGroups = [{
+      id: 'default',
+      name: (cfg.uiLang === 'en') ? 'General' : 'Общие',
+      enabled: true,
+      filterData: fd
+    }];
+  } else {
+    cfg.ruleGroups = cfg.ruleGroups.map((g, idx) => {
+      const fd = makeEmptyGroupFilterDataBg();
+      TEXT_FILTER_KEYS.forEach((k) => {
+        fd[k] = Array.isArray(g && g.filterData && g.filterData[k]) ? [...g.filterData[k]] : [];
+      });
+      return {
+        id: (g && g.id) ? String(g.id) : ('grp_' + idx),
+        name: (g && g.name) ? String(g.name) : ('Группа ' + (idx + 1)),
+        enabled: g && g.enabled !== undefined ? !!g.enabled : true,
+        filterData: fd
+      };
+    });
+  }
+  return cfg.ruleGroups;
+}
+
+function rebuildFilterDataFromGroupsBg(cfg) {
+  const groups = ensureRuleGroupsBg(cfg);
+  const merged = makeEmptyGroupFilterDataBg();
+  const groupMap = {};
+
+  groups.forEach((g) => {
+    if (!g.enabled) return;
+    TEXT_FILTER_KEYS.forEach((k) => {
+      const lines = Array.isArray(g.filterData[k]) ? g.filterData[k] : [];
+      lines.forEach((line) => {
+        const clean = String(line || '').trim();
+        merged[k].push(line);
+        if (clean && !clean.startsWith('//') && !groupMap[clean]) {
+          groupMap[clean] = g.name;
+        }
+      });
+    });
+  });
+
+  TEXT_FILTER_KEYS.forEach((k) => {
+    cfg.filterData[k] = merged[k];
+  });
+  cfg.ruleGroupMap = groupMap;
+}
+
+function appendContextBlockToGroup(cfg, type, entries) {
+  if (!TEXT_FILTER_KEYS.includes(type) || !Array.isArray(entries) || entries.length === 0) return;
+  const groups = ensureRuleGroupsBg(cfg);
+
+  let targetGroup = null;
+  if (cfg.activeRuleGroupId) {
+    const active = groups.find(g => g.id === cfg.activeRuleGroupId && g.enabled);
+    if (active) targetGroup = active;
+  }
+  if (!targetGroup) {
+    targetGroup = groups.find(g => g.enabled);
+  }
+  if (!targetGroup) {
+    targetGroup = {
+      id: 'grp_ctx_' + Date.now().toString(36),
+      name: cfg.uiLang === 'en' ? 'Context menu' : 'Контекстное меню',
+      enabled: true,
+      filterData: makeEmptyGroupFilterDataBg()
+    };
+    groups.push(targetGroup);
+    cfg.activeRuleGroupId = targetGroup.id;
+  }
+
+  if (!Array.isArray(targetGroup.filterData[type])) {
+    targetGroup.filterData[type] = [];
+  }
+  targetGroup.filterData[type].push(...entries);
+  rebuildFilterDataFromGroupsBg(cfg);
 }
 
 let storage = createDefaultStorage();
@@ -185,6 +285,15 @@ function scheduleSaveTriggerHistory() {
     historySaveTimer = null;
     isSavingHistory = true;
     chrome.storage.local.set({ triggerHistory }, () => {
+      if (chrome.runtime.lastError) {
+        console.error('[AntiShit Diag][bg] storage.local.set triggerHistory ERROR:', chrome.runtime.lastError);
+      } else {
+        console.log('[AntiShit Diag][bg] Saved triggerHistory:', {
+          videos: triggerHistory.videos.length,
+          subtitles: triggerHistory.subtitles.length,
+          comments: (triggerHistory.comments || []).length
+        });
+      }
       isSavingHistory = false;
     });
   }, 120);
@@ -259,8 +368,28 @@ async function enrichFromOembed(videoId) {
 
 function recordTriggerHistory(payload) {
   if (!payload || typeof payload !== 'object') return;
-  if (!enabled) return;
-  if (storage && storage.options && storage.options.save_history === false) return;
+  if (!initStorage) {
+    console.log('[AntiShit Diag][bg] recordTriggerHistory queued (initStorage=false):', payload.historyType, payload.videoId);
+    if (pendingHistoryPayloads.length < 200) {
+      pendingHistoryPayloads.push(payload);
+    }
+    return;
+  }
+  if (!enabled) {
+    console.warn('[AntiShit Diag][bg] recordTriggerHistory skipped: enabled=false');
+    return;
+  }
+  if (!storage || !storage.options || !storage.options.save_history) {
+    console.warn('[AntiShit Diag][bg] recordTriggerHistory skipped: save_history=false');
+    return;
+  }
+  console.log('[AntiShit Diag][bg] recordTriggerHistory:', {
+    historyType: payload.historyType,
+    videoId: payload.videoId,
+    title: (payload.title || '').slice(0, 40),
+    ruleType: payload.ruleType,
+    hasToken: !!payload.notInterestedToken
+  });
 
   const now = Date.now();
   const videoId = String(payload.videoId || '').trim();
@@ -333,11 +462,14 @@ function recordTriggerHistory(payload) {
   const duration = String(payload.duration || '').trim();
   const publishedTime = resolvePublishedDate(payload.publishedTime, now);
   const thumbnail = payload.thumbnail || (validVideoId ? `https://i.ytimg.com/vi/${validVideoId}/mqdefault.jpg` : '');
+  const channelAvatar = String(payload.channelAvatar || '').trim();
+  const channels = Array.isArray(payload.channels) ? payload.channels.filter(c => c && (c.name || c.avatar)) : [];
 
   if (payload.historyType === 'comment') {
     const commentText = String(payload.commentText || payload.text || '').trim();
     const authorName = String(payload.authorName || payload.channelName || '').replace(/\s+/g, ' ').trim();
     const authorChannelId = String(payload.authorChannelId || payload.channelId || '').trim();
+    const authorAvatar = String(payload.authorAvatar || '').trim();
     const commentId = String(payload.commentId || '').trim();
     const videoTitle = String(payload.videoTitle || payload.title || '').trim();
     if (!commentText && !authorName && !authorChannelId) return;
@@ -358,6 +490,7 @@ function recordTriggerHistory(payload) {
       if (commentText && !existing.commentText) existing.commentText = commentText;
       if (authorName && !existing.authorName) existing.authorName = authorName;
       if (authorChannelId && !existing.authorChannelId) existing.authorChannelId = authorChannelId;
+      if (authorAvatar && !existing.authorAvatar) existing.authorAvatar = authorAvatar;
       if (videoTitle && !existing.videoTitle) existing.videoTitle = videoTitle;
       if (rule && !existing.rule) {
         existing.rule = rule;
@@ -373,6 +506,7 @@ function recordTriggerHistory(payload) {
         commentText,
         authorName,
         authorChannelId,
+        authorAvatar,
         videoId: validVideoId,
         videoTitle,
         isShort,
@@ -407,6 +541,8 @@ function recordTriggerHistory(payload) {
     const timecodes = Array.isArray(payload.timecodes) ? payload.timecodes.slice(0, 40) : [];
     const matchesCount = Number(payload.matchesCount) || timecodes.length;
     const summary = String(payload.summary || '').trim();
+    const firstRule = rules[0] || '';
+    const subGroupName = String(payload.groupName || (storage && storage.ruleGroupMap && firstRule && storage.ruleGroupMap[firstRule]) || '').trim();
 
     const existingIdx = triggerHistory.subtitles.findIndex(item =>
       (validVideoId && item.videoId === validVideoId && item.ruleType === ruleType) ||
@@ -422,16 +558,17 @@ function recordTriggerHistory(payload) {
       if (viewCount && !existing.viewCount) existing.viewCount = viewCount;
       if (publishedTime && !existing.publishedTime) existing.publishedTime = publishedTime;
       if (thumbnail && !existing.thumbnail) existing.thumbnail = thumbnail;
+      if (channelAvatar && !existing.channelAvatar) existing.channelAvatar = channelAvatar;
+      if (channels.length > 0 && (!Array.isArray(existing.channels) || existing.channels.length < channels.length)) existing.channels = channels;
       if (isShort) existing.isShort = true;
       if (rules.length > 0) existing.rules = [...new Set([...(existing.rules || []), ...rules])];
       if (matchedWords.length > 0) existing.matchedWords = [...new Set([...(existing.matchedWords || []), ...matchedWords])];
+      if (subGroupName && !existing.groupName) existing.groupName = subGroupName;
       if (timecodes.length >= (existing.timecodes ? existing.timecodes.length : 0)) {
         existing.timecodes = timecodes;
         existing.matchesCount = matchesCount;
       }
       if (summary && !existing.summary) existing.summary = summary;
-
-      // Keep existing subtitle entry at its original position and timestamp
     } else {
       const newEntry = {
         id: `sub_${now}_${Math.random().toString(36).slice(2, 7)}`,
@@ -442,6 +579,8 @@ function recordTriggerHistory(payload) {
         channelId,
         isShort,
         thumbnail,
+        channelAvatar,
+        channels,
         duration,
         viewCount,
         publishedTime,
@@ -450,7 +589,8 @@ function recordTriggerHistory(payload) {
         matchedWords,
         matchesCount,
         summary,
-        timecodes
+        timecodes,
+        groupName: subGroupName
       };
       triggerHistory.subtitles.unshift(newEntry);
       if (triggerHistory.subtitles.length > MAX_HISTORY_ITEMS) {
@@ -472,6 +612,8 @@ function recordTriggerHistory(payload) {
   const rule = String(payload.rule || '').trim();
   const matchedWord = String(payload.matchedWord || '').trim();
   const groupName = String(payload.groupName || (storage && storage.ruleGroupMap && rule && storage.ruleGroupMap[rule]) || '').trim();
+  const notInterestedToken = String(payload.notInterestedToken || '').trim();
+  const notInterestedSent = !!payload.notInterestedSent;
 
   const existingIdx = triggerHistory.videos.findIndex(item =>
     (validVideoId && item.videoId === validVideoId) ||
@@ -487,6 +629,8 @@ function recordTriggerHistory(payload) {
     if (viewCount && !existing.viewCount) existing.viewCount = viewCount;
     if (publishedTime && !existing.publishedTime) existing.publishedTime = publishedTime;
     if (thumbnail && !existing.thumbnail) existing.thumbnail = thumbnail;
+    if (channelAvatar && !existing.channelAvatar) existing.channelAvatar = channelAvatar;
+    if (channels.length > 0 && (!Array.isArray(existing.channels) || existing.channels.length < channels.length)) existing.channels = channels;
     if (isShort) existing.isShort = true;
     if (rule && (!existing.rule || existing.ruleType === 'shorts')) {
       existing.rule = rule;
@@ -498,10 +642,16 @@ function recordTriggerHistory(payload) {
     if (groupName && !existing.groupName) {
       existing.groupName = groupName;
     }
+    if (notInterestedToken && !existing.notInterestedToken) {
+      existing.notInterestedToken = notInterestedToken;
+    }
+    if (notInterestedSent && !existing.notInterestedSent) {
+      existing.notInterestedSent = true;
+      existing.notInterestedSentAt = now;
+    }
     if (channelName && !channelName.startsWith('@') && (!existing.channelName || existing.channelName.startsWith('@'))) {
       existing.channelName = channelName;
     }
-    // Keep existing video entry at its original position and timestamp
   } else {
     const newEntry = {
       id: `vid_${now}_${Math.random().toString(36).slice(2, 7)}`,
@@ -512,13 +662,18 @@ function recordTriggerHistory(payload) {
       channelId,
       isShort,
       thumbnail,
+      channelAvatar,
+      channels,
       duration,
       viewCount,
       publishedTime,
       ruleType,
       rule,
       matchedWord,
-      groupName
+      groupName,
+      notInterestedToken,
+      notInterestedSent,
+      notInterestedSentAt: notInterestedSent ? now : 0
     };
     triggerHistory.videos.unshift(newEntry);
     if (triggerHistory.videos.length > MAX_HISTORY_ITEMS) {
@@ -567,6 +722,7 @@ const utils = {
       uiTheme: norm.uiTheme,
       uiAccent: norm.uiAccent,
       uiLang: norm.uiLang,
+      ruleGroupMap: norm.ruleGroupMap,
     };
 
     ['title', 'channelName', 'channelId', 'videoId', 'comment', 'subtitle'].forEach((p) => {
@@ -609,7 +765,42 @@ const utils = {
   }
 };
 
-// Register listeners synchronously at top-level so MV3 service worker wake-ups never drop connections
+const pendingFeedbackRequests = new Map();
+
+function markNotInterestedResultsInHistory(results) {
+  if (!Array.isArray(results) || results.length === 0) return false;
+  const now = Date.now();
+  let changed = false;
+  results.forEach((r) => {
+    if (!r || !r.ok) return;
+    for (let i = 0; i < triggerHistory.videos.length; i++) {
+      const item = triggerHistory.videos[i];
+      if ((r.id && item.id === r.id) || (r.videoId && item.videoId === r.videoId)) {
+        if (!item.notInterestedSent) {
+          item.notInterestedSent = true;
+          item.notInterestedSentAt = now;
+          changed = true;
+        }
+      }
+    }
+  });
+  if (changed) {
+    scheduleSaveTriggerHistory();
+  }
+  return changed;
+}
+
+function getBestYouTubePort() {
+  const keys = Object.keys(ports);
+  if (keys.length === 0) return null;
+  for (const k of keys) {
+    const p = ports[k];
+    const url = p?.sender?.tab?.url || p?.sender?.url || '';
+    if (url.startsWith('https://www.youtube.com/')) return p;
+  }
+  return ports[keys[0]] || null;
+}
+
 let nextPortId = 1;
 chrome.runtime.onConnect.addListener((port) => {
   const key = (port.sender && (port.sender.contextId || `${port.sender.tab?.id || 0}_${port.sender.frameId || 0}`)) || `port_${nextPortId++}`;
@@ -623,10 +814,7 @@ chrome.runtime.onConnect.addListener((port) => {
     if (!msg) return;
     switch (msg.type) {
       case 'contextBlock': {
-        if (!storage.filterData[msg.data.type]) {
-          storage.filterData[msg.data.type] = [];
-        }
-        storage.filterData[msg.data.type].push(...msg.data.entries);
+        appendContextBlockToGroup(storage, msg.data.type, msg.data.entries);
         compiledStorage = utils.compileAll(storage);
         chrome.storage.local.set({ storageData: storage });
         utils.sendFiltersToAll();
@@ -640,6 +828,26 @@ chrome.runtime.onConnect.addListener((port) => {
       }
       case 'logTriggerHistory': {
         recordTriggerHistory(msg.data);
+        break;
+      }
+      case 'notInterestedResult': {
+        if (msg.data && Array.isArray(msg.data.results)) {
+          markNotInterestedResultsInHistory(msg.data.results);
+        }
+        break;
+      }
+      case 'notInterestedFeedbackResponse': {
+        const reqId = msg.requestId;
+        const results = Array.isArray(msg.results) ? msg.results : [];
+        markNotInterestedResultsInHistory(results);
+        if (reqId && pendingFeedbackRequests.has(reqId)) {
+          const entry = pendingFeedbackRequests.get(reqId);
+          pendingFeedbackRequests.delete(reqId);
+          clearTimeout(entry.timer);
+          const sentCount = results.filter(r => r && r.ok).length;
+          const failedCount = results.length - sentCount;
+          entry.sendResponse({ ok: sentCount > 0, sentCount, failedCount, results, error: msg.error || '' });
+        }
         break;
       }
     }
@@ -691,6 +899,35 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       sendResponse({ ok: false });
       return false;
     }
+    case 'sendNotInterestedFeedback': {
+      const items = Array.isArray(msg.items) ? msg.items.filter(x => x && x.feedbackToken) : [];
+      if (items.length === 0) {
+        sendResponse({ ok: false, error: 'NO_TOKENS' });
+        return false;
+      }
+      const ytPort = getBestYouTubePort();
+      if (!ytPort) {
+        sendResponse({ ok: false, error: 'NO_YOUTUBE_TAB' });
+        return false;
+      }
+      const requestId = `ni_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const timer = setTimeout(() => {
+        if (pendingFeedbackRequests.has(requestId)) {
+          pendingFeedbackRequests.delete(requestId);
+          sendResponse({ ok: false, error: 'TIMEOUT' });
+        }
+      }, 20000);
+      pendingFeedbackRequests.set(requestId, { sendResponse, timer });
+      try {
+        ytPort.postMessage({ type: 'executeNotInterestedFeedback', requestId, items });
+      } catch (e) {
+        clearTimeout(timer);
+        pendingFeedbackRequests.delete(requestId);
+        sendResponse({ ok: false, error: 'PORT_ERROR' });
+        return false;
+      }
+      return true;
+    }
     default:
       return false;
   }
@@ -727,6 +964,9 @@ chrome.storage.local.get(['storageData', 'enabled', 'triggerHistory'], (data) =>
     triggerHistory = normalizeTriggerHistory(data.triggerHistory);
   }
   initStorage = true;
+  while (pendingHistoryPayloads.length > 0) {
+    recordTriggerHistory(pendingHistoryPayloads.shift());
+  }
   utils.sendFiltersToAll();
 });
 

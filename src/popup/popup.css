@@ -25,24 +25,7 @@ body {
   flex-shrink: 0;
 }
 
-.popup-logo-img {
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-  display: block;
-}
-
 .popup-switch-card {
   margin: 0;
   padding: 10px 14px;
-}
-
-.popup-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.popup-actions button {
-  margin: 0;
 }

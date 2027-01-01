@@ -1,13 +1,11 @@
 const POPUP_I18N = {
   ru: {
     popup_filtering: "Фильтрация",
-    popup_test_banner: "Тест плашки",
     popup_history: "История",
     popup_settings: "Настройки"
   },
   en: {
     popup_filtering: "Filtering",
-    popup_test_banner: "Test banner",
     popup_history: "History",
     popup_settings: "Settings"
   }
@@ -63,47 +61,50 @@ function applyLang(lang) {
 
 document.addEventListener('DOMContentLoaded', () => {
   const checkbox = document.getElementById("toggle-extension");
-  const btnTestBanner = document.getElementById("btn-test-banner");
   const btnOpenHistory = document.getElementById("btn-open-history");
   const btnOpenOptions = document.getElementById("btn-open-options");
 
-  let currentTabId = null;
   let currentLang = 'ru';
+  let isEnabled = true;
+  let hasPassword = false;
+
+  function syncPasswordLock(sd) {
+    hasPassword = !!(sd && typeof sd.uiPass === 'string' && sd.uiPass.length > 0);
+    checkbox.disabled = hasPassword;
+  }
 
   chrome.storage.local.get(["enabled", "storageData"], (res) => {
-    const isEnabled = res.enabled !== undefined ? !!res.enabled : true;
+    isEnabled = res.enabled !== undefined ? !!res.enabled : true;
     checkbox.checked = isEnabled;
 
     const sd = res.storageData || {};
     currentLang = sd.uiLang === 'en' ? 'en' : 'ru';
     applyLang(currentLang);
     applyThemeAndAccent(sd.uiTheme || 'dark', sd.uiAccent || '#ef4444');
+    syncPasswordLock(sd);
   });
 
   chrome.storage.onChanged.addListener((changes) => {
     if (Object.hasOwn(changes, 'enabled')) {
-      checkbox.checked = !!changes.enabled.newValue;
+      isEnabled = !!changes.enabled.newValue;
+      checkbox.checked = isEnabled;
     }
     if (Object.hasOwn(changes, 'storageData')) {
       const sd = changes.storageData.newValue || {};
       currentLang = sd.uiLang === 'en' ? 'en' : 'ru';
       applyLang(currentLang);
       applyThemeAndAccent(sd.uiTheme || 'dark', sd.uiAccent || '#ef4444');
+      syncPasswordLock(sd);
     }
   });
 
   checkbox.addEventListener("change", (e) => {
-    chrome.storage.local.set({ enabled: !!e.target.checked });
-  });
-
-  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    if (!tabs || !tabs[0]) return;
-    currentTabId = tabs[0].id;
-  });
-
-  btnTestBanner.addEventListener("click", () => {
-    if (!currentTabId) return;
-    chrome.tabs.sendMessage(currentTabId, { type: 'TOGGLE_BANNER' });
+    if (hasPassword) {
+      checkbox.checked = isEnabled;
+      return;
+    }
+    isEnabled = !!e.target.checked;
+    chrome.storage.local.set({ enabled: isEnabled });
   });
 
   function openOptionsView(viewName) {

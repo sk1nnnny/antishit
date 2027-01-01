@@ -30,9 +30,7 @@
       tab_subtitle: "Субтитры",
       tab_advanced: "JS-фильтр",
       opt_sub_check: "Проверка субтитров",
-      tip_sub_check: "Ищет совпадения в субтитрах открытого видео",
       opt_enable_js: "JS-фильтр",
-      tip_enable_js: "Своя функция фильтрации на JS",
       section_appearance: "Общие",
       section_general: "Общие",
       label_theme: "Тема",
@@ -40,16 +38,11 @@
       theme_light: "Светлая",
       label_lang: "Язык",
       label_accent: "Акцентный цвет",
-      tip_accent: "Цвет интерфейса",
       tip_custom_color: "Свой цвет",
       label_password: "Пароль",
-      tip_password: "Оставьте пустым, чтобы отключить",
       label_block_msg: "Сообщение при блокировке",
-      tip_block_msg: "Текст поверх заблокированного плеера",
-      label_watched_pct: "Порог просмотренного (%)",
-      tip_watched_pct: "Скрывать видео, просмотренные на указанный процент",
-      label_runtime: "Длительность (сек)",
-      tip_runtime: "Фильтр по длительности видео в секундах",
+      label_watched_pct: "Порог просмотренного",
+      label_runtime: "Длительность",
       runtime_block: "Блокировать",
       runtime_allow: "Разрешать",
       section_behavior: "Блокировка",
@@ -57,23 +50,19 @@
       opt_debug_mode: "Режим отладки",
       tip_debug_mode: "Затемняет совпавшие видео вместо удаления",
       opt_ai_summary: "Блокировать конспект от ИИ",
-      tip_ai_summary: "Скрывает ИИ-конспект в поиске",
+      opt_ai_chat: "Скрыть ИИ-чат",
       opt_block_ai_labeled: "Блокировать видео с пометкой ИИ",
-      tip_block_ai_labeled: "Скрывает и пропускает ролики с пометкой ИИ",
       opt_pause_shorts_sub: "Пауза Shorts при совпадении в субтитрах",
-      tip_pause_shorts_sub: "Ставит Short на паузу, если нашлись слова из фильтра субтитров",
       opt_shorts: "Блокировать Shorts",
-      tip_shorts: "Скрывает Shorts в ленте и поиске",
       opt_mixes: "Блокировать миксы",
-      opt_trending: "Блокировать «В тренде»",
+      opt_trending: "Блокировать \"В тренде\"",
       opt_movies: "Блокировать YouTube Movies",
       opt_autoplay: "Автопереход при блокировке",
       opt_suggestions_only: "Открывать по прямой ссылке",
-      tip_suggestions_only: "Скрывать в ленте, но открывать по прямой ссылке",
-      opt_block_feedback: "Отправлять «Не интересует»",
-      tip_block_feedback: "Жмёт «Не интересует» при блокировке из меню",
+      opt_block_feedback: "Отправлять \"Не интересует\"",
+      tip_block_feedback: "При блокировке из меню",
       opt_you_there: "Отключить автопаузу",
-      tip_you_there: "Убирает окно «Вы ещё здесь?»",
+      tip_you_there: "Убирает окно \"Вы ещё здесь?\"",
       opt_db_normalize: "Отключить нормализацию громкости",
       tip_db_normalize: "YouTube может принять это за блокировщик рекламы",
       opt_on_history: "Не блокировать в истории YouTube",
@@ -84,8 +73,8 @@
       msg_imported: "Настройки импортированы",
       msg_invalid_backup: "Неверный файл настроек",
       msg_history_cleared: "История очищена",
-      placeholder_min: "От",
-      placeholder_max: "До",
+      placeholder_min: "От, сек",
+      placeholder_max: "До, сек",
       section_history: "История",
       btn_clear_history: "Очистить",
       hist_tab_videos: "Ролики",
@@ -101,6 +90,24 @@
       hist_rule_duration: "Длительность",
       hist_rule_watched: "Просмотрено",
       hist_rule_manual: "Контекстное меню",
+      hist_rule_movies: "Фильмы",
+      hist_rule_mixes: "Авто-плейлист",
+      hist_btn_not_interested: "Не интересует",
+      hist_tip_not_interested: "Отправить \"Не интересует\" в YouTube",
+      hist_not_interested_sent: "Не интересует отправлено",
+      msg_not_interested_sent: "Отправлено \"Не интересует\":",
+      msg_not_interested_no_tab: "Откройте вкладку YouTube для отправки",
+      msg_not_interested_fail: "Не удалось отправить \"Не интересует\"",
+      opt_auto_not_interested: "Автоматически отправлять \"Не интересует\"",
+      group_toggle_off: "Отключить группу",
+      group_toggle_on: "Включить группу",
+      group_rename: "Переименовать",
+      group_delete: "Удалить группу",
+      group_prompt_new: "Название новой группы правил",
+      group_prompt_rename: "Название группы правил",
+      group_confirm_delete: "Удалить группу",
+      hist_confirm_clear: "Очистить записи текущей вкладки?",
+      btn_delete_item: "Удалить",
       hist_sort_newest: "Сначала новые",
       hist_sort_oldest: "Сначала старые",
       hist_sort_shorts: "Сначала Shorts",
@@ -121,7 +128,6 @@
       hist_untitled: "Без названия",
       hist_unknown_channel: "Канал не указан",
       opt_disable_comments: "Блокировать комментарии",
-      tip_disable_comments: "Скрывает блок комментариев",
       btn_export_history: "Экспорт",
       hist_select_all: "Выбрать все",
       hist_unselect_all: "Снять выбор",
@@ -136,10 +142,10 @@
       exp_scope_tab: "Вся вкладка",
       exp_scope_all: "Вся история",
       exp_label_format: "Формат",
-      exp_fmt_txt_pretty: "Текст (.txt)",
-      exp_fmt_md_list: "Markdown (список)",
-      exp_fmt_md_table: "Markdown (таблица)",
-      exp_fmt_txt_links: "Только ссылки (.txt)",
+      exp_fmt_txt_pretty: "Текст",
+      exp_fmt_md_list: "Markdown-список",
+      exp_fmt_md_table: "Markdown-таблица",
+      exp_fmt_txt_links: "Только ссылки",
       exp_fmt_csv: "CSV",
       exp_fmt_json: "JSON",
       exp_label_url_fmt: "Ссылки",
@@ -209,9 +215,7 @@
       tab_subtitle: "Subtitles",
       tab_advanced: "JS Filter",
       opt_sub_check: "Subtitle check",
-      tip_sub_check: "Matches keywords in video subtitles",
       opt_enable_js: "JS filter",
-      tip_enable_js: "Custom JavaScript filter function",
       section_appearance: "General",
       section_general: "General",
       label_theme: "Theme",
@@ -219,16 +223,11 @@
       theme_light: "Light",
       label_lang: "Language",
       label_accent: "Accent color",
-      tip_accent: "Theme accent",
       tip_custom_color: "Custom color",
       label_password: "Password",
-      tip_password: "Leave empty to disable",
       label_block_msg: "Block message",
-      tip_block_msg: "Text shown over blocked player",
-      label_watched_pct: "Watched threshold (%)",
-      tip_watched_pct: "Hide videos watched past this percentage",
-      label_runtime: "Duration (sec)",
-      tip_runtime: "Filter videos by duration in seconds",
+      label_watched_pct: "Watched threshold",
+      label_runtime: "Duration",
       runtime_block: "Block",
       runtime_allow: "Allow",
       section_behavior: "Blocking",
@@ -236,19 +235,15 @@
       opt_debug_mode: "Debug mode",
       tip_debug_mode: "Dim matched videos instead of hiding",
       opt_ai_summary: "Block AI summary",
-      tip_ai_summary: "Hides AI summaries in search",
+      opt_ai_chat: "Hide AI chat",
       opt_block_ai_labeled: "Block AI-labeled videos",
-      tip_block_ai_labeled: "Hides and skips videos labeled as AI",
       opt_pause_shorts_sub: "Pause Shorts on subtitle match",
-      tip_pause_shorts_sub: "Pauses a Short when subtitle filter keywords match",
       opt_shorts: "Block Shorts",
-      tip_shorts: "Hides Shorts in feeds and search",
       opt_mixes: "Block mixes",
       opt_trending: "Block Trending",
       opt_movies: "Block YouTube Movies",
       opt_autoplay: "Auto-skip on block",
       opt_suggestions_only: "Allow direct links",
-      tip_suggestions_only: "Hide in feeds, allow via direct URL",
       opt_block_feedback: "Send Not interested",
       tip_block_feedback: "Clicks Not interested when blocking from menu",
       opt_you_there: "Disable auto-pause",
@@ -263,8 +258,8 @@
       msg_imported: "Settings imported",
       msg_invalid_backup: "Invalid settings file",
       msg_history_cleared: "History cleared",
-      placeholder_min: "Min",
-      placeholder_max: "Max",
+      placeholder_min: "Min, sec",
+      placeholder_max: "Max, sec",
       section_history: "History",
       btn_clear_history: "Clear",
       hist_tab_videos: "Videos",
@@ -280,6 +275,24 @@
       hist_rule_duration: "Duration",
       hist_rule_watched: "Watched",
       hist_rule_manual: "Context menu",
+      hist_rule_movies: "Movies",
+      hist_rule_mixes: "Mixes",
+      hist_btn_not_interested: "Not interested",
+      hist_tip_not_interested: "Send \"Not interested\" to YouTube",
+      hist_not_interested_sent: "Not interested sent",
+      msg_not_interested_sent: "Sent \"Not interested\":",
+      msg_not_interested_no_tab: "Open a YouTube tab to send",
+      msg_not_interested_fail: "Failed to send \"Not interested\"",
+      opt_auto_not_interested: "Auto-send \"Not interested\"",
+      group_toggle_off: "Disable group",
+      group_toggle_on: "Enable group",
+      group_rename: "Rename",
+      group_delete: "Delete group",
+      group_prompt_new: "New rule group name",
+      group_prompt_rename: "Rule group name",
+      group_confirm_delete: "Delete group",
+      hist_confirm_clear: "Clear entries in the current tab?",
+      btn_delete_item: "Delete",
       hist_sort_newest: "Newest first",
       hist_sort_oldest: "Oldest first",
       hist_sort_shorts: "Shorts first",
@@ -300,7 +313,6 @@
       hist_untitled: "Untitled",
       hist_unknown_channel: "Unknown channel",
       opt_disable_comments: "Block comments",
-      tip_disable_comments: "Hides comments section",
       btn_export_history: "Export",
       hist_select_all: "Select all",
       hist_unselect_all: "Clear selection",
@@ -315,10 +327,10 @@
       exp_scope_tab: "Current tab",
       exp_scope_all: "All history",
       exp_label_format: "Format",
-      exp_fmt_txt_pretty: "Text (.txt)",
-      exp_fmt_md_list: "Markdown (list)",
-      exp_fmt_md_table: "Markdown (table)",
-      exp_fmt_txt_links: "Links only (.txt)",
+      exp_fmt_txt_pretty: "Text",
+      exp_fmt_md_list: "Markdown list",
+      exp_fmt_md_table: "Markdown table",
+      exp_fmt_txt_links: "Links only",
       exp_fmt_csv: "CSV",
       exp_fmt_json: "JSON",
       exp_label_url_fmt: "Links",
@@ -396,10 +408,13 @@
         disable_on_history: false,
         debug_mode: false,
         ai_summary: false,
-        block_ai_labeled: true,
-        sub_check_enabled: true,
-        pause_shorts_on_sub_match: true,
-        save_history: true,
+        ai_chat: false,
+        block_ai_labeled: false,
+        sub_check_enabled: false,
+        pause_shorts_on_sub_match: false,
+        save_history: false,
+        disable_comments: false,
+        auto_not_interested: false,
         vidLength_type: 'allow',
         percent_watched_hide: null,
       },
@@ -409,6 +424,7 @@
       uiLang: 'ru',
       ruleGroups: [],
       ruleGroupMap: {},
+      activeRuleGroupId: '',
     };
   }
 
@@ -469,10 +485,13 @@
         disable_on_history: !!rawOpts.disable_on_history,
         debug_mode: !!rawOpts.debug_mode,
         ai_summary: !!rawOpts.ai_summary,
-        block_ai_labeled: rawOpts.block_ai_labeled !== undefined ? !!rawOpts.block_ai_labeled : true,
-        sub_check_enabled: rawOpts.sub_check_enabled !== undefined ? !!rawOpts.sub_check_enabled : true,
-        pause_shorts_on_sub_match: rawOpts.pause_shorts_on_sub_match !== undefined ? !!rawOpts.pause_shorts_on_sub_match : true,
-        save_history: rawOpts.save_history !== undefined ? !!rawOpts.save_history : true,
+        ai_chat: !!rawOpts.ai_chat,
+        block_ai_labeled: !!rawOpts.block_ai_labeled,
+        sub_check_enabled: !!rawOpts.sub_check_enabled,
+        pause_shorts_on_sub_match: !!rawOpts.pause_shorts_on_sub_match,
+        save_history: !!rawOpts.save_history,
+        disable_comments: !!rawOpts.disable_comments,
+        auto_not_interested: !!rawOpts.auto_not_interested,
         vidLength_type: rawOpts.vidLength_type === 'block' ? 'block' : 'allow',
         percent_watched_hide: pctHide,
       },
@@ -482,6 +501,7 @@
       uiLang: (src.uiLang === 'en' || src.uiLang === 'ru') ? src.uiLang : 'ru',
       ruleGroups: Array.isArray(src.ruleGroups) ? src.ruleGroups : [],
       ruleGroupMap: (src.ruleGroupMap && typeof src.ruleGroupMap === 'object') ? src.ruleGroupMap : {},
+      activeRuleGroupId: typeof src.activeRuleGroupId === 'string' ? src.activeRuleGroupId : '',
     };
   }
 
@@ -496,7 +516,26 @@
   let triggerHistoryData = { videos: [], subtitles: [], comments: [] };
 
   const textAreas = ['title', 'channelName', 'channelId', 'videoId', 'comment', 'subtitle'];
-  let activeRuleGroupId = 'default';
+  let activeRuleGroupId = '';
+  try {
+    activeRuleGroupId = localStorage.getItem('bt_active_rule_group_id') || '';
+  } catch (e) {}
+
+  function persistActiveRuleGroupId(groupId) {
+    activeRuleGroupId = groupId || '';
+    try {
+      localStorage.setItem('bt_active_rule_group_id', activeRuleGroupId);
+    } catch (e) {}
+    storageData.activeRuleGroupId = activeRuleGroupId;
+    if (isLoggedIn) {
+      chrome.storage.local.get(['storageData'], (res) => {
+        if (res && res.storageData && typeof res.storageData === 'object') {
+          const updated = Object.assign({}, res.storageData, { activeRuleGroupId });
+          chrome.storage.local.set({ storageData: updated });
+        }
+      });
+    }
+  }
 
   function makeEmptyGroupFilterData() {
     const obj = {};
@@ -530,9 +569,17 @@
         };
       });
     }
-    if (!cfg.ruleGroups.some(g => g.id === activeRuleGroupId)) {
-      activeRuleGroupId = cfg.ruleGroups[0].id;
+    const candidateId = cfg.activeRuleGroupId || activeRuleGroupId;
+    if (candidateId && cfg.ruleGroups.some(g => g.id === candidateId)) {
+      activeRuleGroupId = candidateId;
+    } else {
+      const firstEnabled = cfg.ruleGroups.find(g => g.enabled);
+      activeRuleGroupId = (firstEnabled || cfg.ruleGroups[0]).id;
     }
+    cfg.activeRuleGroupId = activeRuleGroupId;
+    try {
+      localStorage.setItem('bt_active_rule_group_id', activeRuleGroupId);
+    } catch (e) {}
     return cfg.ruleGroups;
   }
 
@@ -551,15 +598,22 @@
     });
   }
 
+  let isLoadingEditors = false;
+
   function loadActiveGroupIntoEditors() {
     const grp = getActiveRuleGroup();
     if (!grp) return;
-    textAreas.forEach((v) => {
-      if (jsEditors[v]) {
-        const arr = Array.isArray(grp.filterData[v]) ? grp.filterData[v] : [];
-        jsEditors[v].setValue(arr.join('\n'));
-      }
-    });
+    isLoadingEditors = true;
+    try {
+      textAreas.forEach((v) => {
+        if (jsEditors[v]) {
+          const arr = Array.isArray(grp.filterData[v]) ? grp.filterData[v] : [];
+          jsEditors[v].setValue(arr.join('\n'));
+        }
+      });
+    } finally {
+      isLoadingEditors = false;
+    }
     setTimeout(() => Object.values(jsEditors).forEach((ed) => ed && ed.refresh()), 10);
   }
 
@@ -589,34 +643,126 @@
   }
 
   function refreshHistoryGroupSelect() {
-    const sel = $('hist_vid_group_filter');
-    if (!sel) return;
-    const prev = sel.value || 'all';
     const dict = I18N[storageData.uiLang === 'en' ? 'en' : 'ru'];
     const names = new Set();
     ensureRuleGroups(storageData).forEach((g) => { if (g.name) names.add(g.name); });
     (triggerHistoryData.videos || []).forEach((it) => { if (it.groupName) names.add(it.groupName); });
+    (triggerHistoryData.subtitles || []).forEach((it) => { if (it.groupName) names.add(it.groupName); });
+    (triggerHistoryData.comments || []).forEach((it) => { if (it.groupName) names.add(it.groupName); });
 
-    sel.innerHTML = `<option value="all">${escapeHtml(dict.groups_all || 'Все группы')}</option>`;
-    Array.from(names).forEach((name) => {
-      const opt = document.createElement('option');
-      opt.value = name;
-      opt.textContent = name;
-      sel.appendChild(opt);
+    ['hist_vid_group_filter', 'hist_sub_group_filter', 'hist_cmt_group_filter'].forEach((selId) => {
+      const sel = $(selId);
+      if (!sel) return;
+      const prev = sel.value || 'all';
+      sel.innerHTML = `<option value="all">${escapeHtml(dict.groups_all || 'Все группы')}</option>`;
+      Array.from(names).forEach((name) => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+      if (prev === 'all' || names.has(prev)) sel.value = prev;
     });
-    if (prev === 'all' || names.has(prev)) sel.value = prev;
     if (typeof syncAllM3Selects === 'function') syncAllM3Selects();
+  }
+
+  function openAppDialog({ title = '', message = '', mode = 'confirm', defaultValue = '', confirmText = '', cancelText = '' }) {
+    return new Promise((resolve) => {
+      const backdrop = $('bt-app-dialog');
+      const titleEl = $('bt-dialog-title');
+      const msgEl = $('bt-dialog-message');
+      const inputWrap = $('bt-dialog-input-wrap');
+      const inputEl = $('bt-dialog-input');
+      const okBtn = $('bt-dialog-ok');
+      const cancelBtn = $('bt-dialog-cancel');
+      if (!backdrop || !okBtn || !cancelBtn) {
+        resolve(mode === 'prompt' ? null : false);
+        return;
+      }
+
+      const isEn = storageData.uiLang === 'en';
+      titleEl.textContent = title;
+      if (message) {
+        msgEl.textContent = message;
+        msgEl.style.display = '';
+      } else {
+        msgEl.textContent = '';
+        msgEl.style.display = 'none';
+      }
+
+      if (mode === 'prompt') {
+        inputWrap.style.display = '';
+        inputEl.value = defaultValue || '';
+      } else {
+        inputWrap.style.display = 'none';
+        inputEl.value = '';
+      }
+
+      okBtn.textContent = confirmText || (isEn ? 'OK' : 'ОК');
+      cancelBtn.textContent = cancelText || (isEn ? 'Cancel' : 'Отмена');
+      backdrop.style.display = 'flex';
+
+      const cleanup = () => {
+        backdrop.style.display = 'none';
+        okBtn.removeEventListener('click', onOk);
+        cancelBtn.removeEventListener('click', onCancel);
+        backdrop.removeEventListener('click', onBackdrop);
+        document.removeEventListener('keydown', onKeydown);
+      };
+
+      const onOk = () => {
+        const res = mode === 'prompt' ? inputEl.value : true;
+        cleanup();
+        resolve(res);
+      };
+
+      const onCancel = () => {
+        cleanup();
+        resolve(mode === 'prompt' ? null : false);
+      };
+
+      const onBackdrop = (e) => {
+        if (e.target === backdrop) onCancel();
+      };
+
+      const onKeydown = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          onCancel();
+        } else if (e.key === 'Enter' && (mode !== 'prompt' || document.activeElement === inputEl)) {
+          e.preventDefault();
+          onOk();
+        }
+      };
+
+      okBtn.addEventListener('click', onOk);
+      cancelBtn.addEventListener('click', onCancel);
+      backdrop.addEventListener('click', onBackdrop);
+      document.addEventListener('keydown', onKeydown);
+
+      if (mode === 'prompt') {
+        setTimeout(() => {
+          inputEl.focus();
+          inputEl.select();
+        }, 0);
+      } else {
+        setTimeout(() => okBtn.focus(), 0);
+      }
+    });
   }
 
   function renderRuleGroupsBar() {
     const list = $('bt-groups-list');
     if (!list) return;
     const groups = ensureRuleGroups(storageData);
+    const isEn = storageData.uiLang === 'en';
+    const dict = I18N[isEn ? 'en' : 'ru'];
     list.innerHTML = '';
 
     groups.forEach((g) => {
+      const groupId = g.id;
       const chip = document.createElement('div');
-      chip.className = 'bt-group-chip' + (g.id === activeRuleGroupId ? ' active' : '') + (!g.enabled ? ' disabled-group' : '');
+      chip.className = 'bt-group-chip' + (groupId === activeRuleGroupId ? ' active' : '') + (!g.enabled ? ' disabled-group' : '');
 
       const nameSpan = document.createElement('span');
       nameSpan.textContent = g.name;
@@ -625,45 +771,64 @@
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.className = 'bt-group-chip-btn';
-      toggleBtn.title = g.enabled ? 'Отключить группу' : 'Включить группу';
+      toggleBtn.title = g.enabled ? dict.group_toggle_off : dict.group_toggle_on;
       toggleBtn.innerHTML = `<i>${g.enabled ? 'visibility' : 'visibility_off'}</i>`;
       toggleBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        g.enabled = !g.enabled;
+        const target = ensureRuleGroups(storageData).find(x => x.id === groupId);
+        if (!target) return;
+        target.enabled = !target.enabled;
         renderRuleGroupsBar();
         $('save_btn').classList.remove('disabled-btn');
       });
       chip.appendChild(toggleBtn);
 
-      if (g.id !== 'default') {
-        const renameBtn = document.createElement('button');
-        renameBtn.type = 'button';
-        renameBtn.className = 'bt-group-chip-btn';
-        renameBtn.title = 'Переименовать';
-        renameBtn.innerHTML = '<i>edit</i>';
-        renameBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const next = prompt('Название группы правил', g.name);
-          if (next && next.trim()) {
-            g.name = next.trim();
-            renderRuleGroupsBar();
-            refreshHistoryGroupSelect();
-            $('save_btn').classList.remove('disabled-btn');
-          }
+      const renameBtn = document.createElement('button');
+      renameBtn.type = 'button';
+      renameBtn.className = 'bt-group-chip-btn';
+      renameBtn.title = dict.group_rename;
+      renameBtn.innerHTML = '<i>edit</i>';
+      renameBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const target = ensureRuleGroups(storageData).find(x => x.id === groupId);
+        if (!target) return;
+        const next = await openAppDialog({
+          title: dict.group_prompt_rename,
+          mode: 'prompt',
+          defaultValue: target.name,
+          confirmText: isEn ? 'Save' : 'Сохранить'
         });
-        chip.appendChild(renameBtn);
+        if (next && next.trim()) {
+          target.name = next.trim();
+          renderRuleGroupsBar();
+          refreshHistoryGroupSelect();
+          $('save_btn').classList.remove('disabled-btn');
+        }
+      });
+      chip.appendChild(renameBtn);
 
+      if (groups.length > 1) {
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'bt-group-chip-btn';
-        delBtn.title = 'Удалить группу';
+        delBtn.title = dict.group_delete;
         delBtn.innerHTML = '<i>close</i>';
-        delBtn.addEventListener('click', (e) => {
+        delBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          if (!confirm(`Удалить группу «${g.name}»?`)) return;
-          storageData.ruleGroups = storageData.ruleGroups.filter(x => x.id !== g.id);
-          if (activeRuleGroupId === g.id) {
-            activeRuleGroupId = storageData.ruleGroups[0]?.id || 'default';
+          const currentList = ensureRuleGroups(storageData);
+          const target = currentList.find(x => x.id === groupId);
+          if (!target) return;
+          const ok = await openAppDialog({
+            title: dict.group_delete,
+            message: `${dict.group_confirm_delete} "${target.name}"?`,
+            mode: 'confirm',
+            confirmText: isEn ? 'Delete' : 'Удалить'
+          });
+          if (!ok) return;
+          storageData.ruleGroups = currentList.filter(x => x.id !== groupId);
+          if (activeRuleGroupId === groupId) {
+            const nextGrp = storageData.ruleGroups.find(x => x.enabled) || storageData.ruleGroups[0];
+            persistActiveRuleGroupId(nextGrp ? nextGrp.id : '');
             loadActiveGroupIntoEditors();
           }
           renderRuleGroupsBar();
@@ -674,9 +839,9 @@
       }
 
       chip.addEventListener('click', () => {
-        if (activeRuleGroupId === g.id) return;
+        if (activeRuleGroupId === groupId) return;
         flushActiveGroupFromEditors();
-        activeRuleGroupId = g.id;
+        persistActiveRuleGroupId(groupId);
         loadActiveGroupIntoEditors();
         renderRuleGroupsBar();
       });
@@ -769,6 +934,8 @@
     if ($('hist_vid_search')) $('hist_vid_search').placeholder = dict.hist_search_placeholder;
     if ($('hist_sub_search')) $('hist_sub_search').placeholder = dict.hist_search_placeholder;
     if ($('hist_cmt_search')) $('hist_cmt_search').placeholder = dict.hist_search_placeholder;
+    renderRuleGroupsBar();
+    refreshHistoryGroupSelect();
     renderHistoryViews();
     if (typeof syncAllM3Selects === 'function') syncAllM3Selects();
   }
@@ -919,11 +1086,12 @@
     storageData.uiAccent = $('ui_accent_custom') ? $('ui_accent_custom').value : '#ef4444';
     storageData.uiPass = $('pass_save').value;
 
-    storageData.options.save_history = $('history_live_toggle') ? $('history_live_toggle').checked : (storageData.options.save_history !== false);
+    storageData.options.save_history = $('history_live_toggle') ? $('history_live_toggle').checked : !!storageData.options.save_history;
     storageData.options.disable_comments = $('disable_comments') ? $('disable_comments').checked : false;
     storageData.options.debug_mode = $('debug_mode').checked;
     storageData.options.ai_summary = $('disable_ai_summary').checked;
-    storageData.options.block_ai_labeled = $('block_ai_labeled') ? $('block_ai_labeled').checked : true;
+    storageData.options.ai_chat = $('disable_ai_chat') ? $('disable_ai_chat').checked : false;
+    storageData.options.block_ai_labeled = $('block_ai_labeled') ? $('block_ai_labeled').checked : false;
     storageData.options.trending = $('disable_trending').checked;
     storageData.options.shorts = $('disable_shorts').checked;
     storageData.options.movies = $('disable_movies').checked;
@@ -934,9 +1102,11 @@
     storageData.options.disable_on_history = $('disable_on_history').checked;
     storageData.options.disable_you_there = $('disable_you_there').checked;
     storageData.options.block_feedback = $('block_feedback').checked;
+    storageData.options.auto_not_interested = $('auto_not_interested') ? $('auto_not_interested').checked : false;
     storageData.options.enable_javascript = $('enable_javascript').checked;
-    storageData.options.sub_check_enabled = $('sub_check_enabled') ? $('sub_check_enabled').checked : true;
-    storageData.options.pause_shorts_on_sub_match = $('pause_shorts_on_sub_match') ? $('pause_shorts_on_sub_match').checked : true;
+    storageData.activeRuleGroupId = activeRuleGroupId;
+    storageData.options.sub_check_enabled = $('sub_check_enabled') ? $('sub_check_enabled').checked : false;
+    storageData.options.pause_shorts_on_sub_match = $('pause_shorts_on_sub_match') ? $('pause_shorts_on_sub_match').checked : false;
     storageData.options.block_message = $('block_message').value;
     storageData.options.vidLength_type = $('vidLength_type').value;
 
@@ -997,13 +1167,14 @@
     if ($('ui_accent_custom')) $('ui_accent_custom').value = get('uiAccent', '#ef4444', source);
 
     $('pass_save').value = get('uiPass', '', source);
-    const saveHistVal = !!get('options.save_history', true, source);
+    const saveHistVal = !!get('options.save_history', false, source);
     if ($('history_live_toggle')) $('history_live_toggle').checked = saveHistVal;
     if ($('disable_comments')) $('disable_comments').checked = !!get('options.disable_comments', false, source);
 
     $('debug_mode').checked = !!get('options.debug_mode', false, source);
     $('disable_ai_summary').checked = !!get('options.ai_summary', false, source);
-    if ($('block_ai_labeled')) $('block_ai_labeled').checked = !!get('options.block_ai_labeled', true, source);
+    if ($('disable_ai_chat')) $('disable_ai_chat').checked = !!get('options.ai_chat', false, source);
+    if ($('block_ai_labeled')) $('block_ai_labeled').checked = !!get('options.block_ai_labeled', false, source);
     $('disable_trending').checked = !!get('options.trending', false, source);
     $('disable_shorts').checked = !!get('options.shorts', false, source);
     $('disable_movies').checked = !!get('options.movies', false, source);
@@ -1014,16 +1185,22 @@
     $('disable_you_there').checked = !!get('options.disable_you_there', false, source);
     $('suggestions_only').checked = !!get('options.suggestions_only', false, source);
     $('block_feedback').checked = !!get('options.block_feedback', false, source);
+    if ($('auto_not_interested')) $('auto_not_interested').checked = !!get('options.auto_not_interested', false, source);
     $('enable_javascript').checked = !!get('options.enable_javascript', false, source);
-    if ($('sub_check_enabled')) $('sub_check_enabled').checked = !!get('options.sub_check_enabled', true, source);
-    if ($('pause_shorts_on_sub_match')) $('pause_shorts_on_sub_match').checked = !!get('options.pause_shorts_on_sub_match', true, source);
+    if ($('sub_check_enabled')) $('sub_check_enabled').checked = !!get('options.sub_check_enabled', false, source);
+    if ($('pause_shorts_on_sub_match')) $('pause_shorts_on_sub_match').checked = !!get('options.pause_shorts_on_sub_match', false, source);
 
     $('block_message').value = get('options.block_message', '', source);
     const pct = get('options.percent_watched_hide', null, source);
     $('percent_watched_hide').value = Number.isFinite(pct) ? pct : '';
 
     const jsContent = get('filterData.javascript', defaultJSFunction, source);
-    jsEditors['javascript'].setValue(jsContent);
+    isLoadingEditors = true;
+    try {
+      jsEditors['javascript'].setValue(jsContent);
+    } finally {
+      isLoadingEditors = false;
+    }
 
     if ($('enable_javascript').checked) {
       $('advanced_tab').style.removeProperty("display");
@@ -1176,6 +1353,7 @@
     });
     cmResizer(jsEditors[v], $(v + '_resizer'));
     jsEditors[v].on("change", () => {
+      if (isLoadingEditors) return;
       $('options').dispatchEvent(new Event('change', { bubbles: true }));
     });
   });
@@ -1443,11 +1621,17 @@
   function getFilteredSubtitleHistoryItems() {
     const sortMode = $('hist_sub_sort') ? $('hist_sub_sort').value : 'newest';
     const searchQuery = ($('hist_sub_search') ? $('hist_sub_search').value : '').trim().toLowerCase();
+    const groupFilterVal = $('hist_sub_group_filter') ? $('hist_sub_group_filter').value : 'all';
     const rawSubs = Array.isArray(triggerHistoryData.subtitles) ? triggerHistoryData.subtitles : [];
 
     const filtered = rawSubs.filter((item) => {
       if (currentSubTypeFilter === 'shorts' && !item.isShort) return false;
       if (currentSubTypeFilter === 'video' && item.isShort) return false;
+      if (groupFilterVal && groupFilterVal !== 'all') {
+        const firstRule = Array.isArray(item.rules) && item.rules[0] ? item.rules[0] : '';
+        const itemGroup = item.groupName || (storageData.ruleGroupMap && firstRule && storageData.ruleGroupMap[firstRule]) || '';
+        if (itemGroup !== groupFilterVal) return false;
+      }
       if (searchQuery) {
         const tcText = Array.isArray(item.timecodes)
           ? item.timecodes.map(t => `${t.matchedWord || ''} ${t.quote || ''} ${t.title || ''}`).join(' ')
@@ -1473,11 +1657,16 @@
   function getFilteredCommentHistoryItems() {
     const sortMode = $('hist_cmt_sort') ? $('hist_cmt_sort').value : 'newest';
     const searchQuery = ($('hist_cmt_search') ? $('hist_cmt_search').value : '').trim().toLowerCase();
+    const groupFilterVal = $('hist_cmt_group_filter') ? $('hist_cmt_group_filter').value : 'all';
     const rawComments = Array.isArray(triggerHistoryData.comments) ? triggerHistoryData.comments : [];
 
     const filtered = rawComments.filter((item) => {
       if (currentCmtTypeFilter === 'shorts' && !item.isShort) return false;
       if (currentCmtTypeFilter === 'video' && item.isShort) return false;
+      if (groupFilterVal && groupFilterVal !== 'all') {
+        const itemGroup = item.groupName || (storageData.ruleGroupMap && item.rule && storageData.ruleGroupMap[item.rule]) || '';
+        if (itemGroup !== groupFilterVal) return false;
+      }
       if (searchQuery) {
         const hay = [
           item.commentText,
@@ -1494,6 +1683,63 @@
     });
 
     return sortHistoryItems(filtered, sortMode);
+  }
+
+  function getPendingNotInterestedVideoItems() {
+    const visibleVids = getFilteredVideoHistoryItems();
+    const selectedVids = visibleVids.filter(x => selectedHistoryIds.videos.has(x.id));
+    const pool = selectedVids.length > 0 ? selectedVids : visibleVids;
+    return pool.filter(x => x.notInterestedToken && !x.notInterestedSent);
+  }
+
+  function updateSendNotInterestedButton() {
+    const btn = $('btn_send_not_interested_videos');
+    const lbl = $('btn_send_not_interested_label');
+    if (!btn) return;
+    const dict = I18N[storageData.uiLang === 'en' ? 'en' : 'ru'];
+    const pending = getPendingNotInterestedVideoItems();
+    if (pending.length > 0) {
+      btn.style.display = '';
+      if (lbl) lbl.textContent = `${dict.hist_btn_not_interested} (${pending.length})`;
+    } else {
+      btn.style.display = 'none';
+    }
+  }
+
+  function sendNotInterestedForItems(items, triggerBtn = null) {
+    const dict = I18N[storageData.uiLang === 'en' ? 'en' : 'ru'];
+    const payloadItems = (items || [])
+      .filter(x => x && x.notInterestedToken && !x.notInterestedSent)
+      .map(x => ({ id: x.id, videoId: x.videoId, feedbackToken: x.notInterestedToken }));
+    if (payloadItems.length === 0) return;
+
+    if (triggerBtn) triggerBtn.disabled = true;
+    chrome.runtime.sendMessage({ type: 'sendNotInterestedFeedback', items: payloadItems }, (res) => {
+      if (triggerBtn) triggerBtn.disabled = false;
+      if (chrome.runtime.lastError || !res) {
+        setLabel('status_save', dict.msg_not_interested_fail);
+        return;
+      }
+      if (!res.ok) {
+        if (res.error === 'NO_YOUTUBE_TAB') {
+          setLabel('status_save', dict.msg_not_interested_no_tab);
+        } else {
+          setLabel('status_save', dict.msg_not_interested_fail);
+        }
+        return;
+      }
+      const now = Date.now();
+      const okIds = new Set((res.results || []).filter(r => r && r.ok).map(r => r.id));
+      const okVids = new Set((res.results || []).filter(r => r && r.ok && r.videoId).map(r => r.videoId));
+      (triggerHistoryData.videos || []).forEach((it) => {
+        if (okIds.has(it.id) || (it.videoId && okVids.has(it.videoId))) {
+          it.notInterestedSent = true;
+          it.notInterestedSentAt = now;
+        }
+      });
+      renderVideoHistoryList();
+      setLabel('status_save', `${dict.msg_not_interested_sent} ${res.sentCount}`);
+    });
   }
 
   function updateSelectAllButtons() {
@@ -1536,6 +1782,67 @@
     badge.textContent = String(vLen + sLen + cLen);
   }
 
+  function formatCompactViews(raw, isEn) {
+    if (!raw) return '';
+    const str = String(raw).trim();
+    const num = Number(str.replace(/[\s,]/g, ''));
+    if (Number.isFinite(num) && num >= 1000) {
+      if (num >= 1000000) {
+        const val = (num / 1000000).toFixed(num >= 10000000 ? 0 : 1).replace(/\.0$/, '');
+        return isEn ? `${val}M views` : `${val} млн просм.`;
+      }
+      const val = (num / 1000).toFixed(num >= 100000 ? 0 : 1).replace(/\.0$/, '');
+      return isEn ? `${val}K views` : `${val} тыс. просм.`;
+    }
+    if (Number.isFinite(num) && num > 0) {
+      return isEn ? `${num} views` : `${num} просм.`;
+    }
+    return str;
+  }
+
+  function renderChannelInline(name, url, avatarUrl, channelId, channelsList, isEn) {
+    if (Array.isArray(channelsList) && channelsList.length >= 2) {
+      const avatars = channelsList.map(c => c && c.avatar).filter(Boolean);
+      const stackHtml = avatars.length > 0
+        ? `<span class="bt-hist-avatar-stack">${avatars.map(u => `<img class="bt-hist-avatar" src="${escapeHtml(u)}" loading="lazy" alt="" />`).join('')}</span>`
+        : '';
+      const named = channelsList.filter(c => c && c.name);
+      if (named.length >= 2) {
+        const sep = isEn ? ' and ' : ' и ';
+        const linksHtml = named.map((c) => {
+          const href = buildChannelHref(c.channelId, c.name);
+          const tAttr = c.channelId && c.channelId !== c.name ? ` title="${escapeHtml(c.channelId)}"` : '';
+          return href
+            ? `<a class="bt-hist-channel" target="_blank" rel="noopener noreferrer" href="${escapeHtml(href)}"${tAttr}><span>${escapeHtml(c.name)}</span></a>`
+            : `<span class="bt-hist-channel"${tAttr}><span>${escapeHtml(c.name)}</span></span>`;
+        }).join(`<span class="bt-hist-collab-sep">${sep}</span>`);
+        return `<span class="bt-hist-collab">${stackHtml}${linksHtml}</span>`;
+      }
+      if (stackHtml) {
+        const titleAttr = channelId && channelId !== name ? ` title="${escapeHtml(channelId)}"` : '';
+        return url
+          ? `<a class="bt-hist-channel" target="_blank" rel="noopener noreferrer" href="${escapeHtml(url)}"${titleAttr}>${stackHtml}<span>${escapeHtml(name)}</span></a>`
+          : `<span class="bt-hist-channel"${titleAttr}>${stackHtml}<span>${escapeHtml(name)}</span></span>`;
+      }
+    }
+
+    const avatarHtml = avatarUrl
+      ? `<img class="bt-hist-avatar" src="${escapeHtml(avatarUrl)}" loading="lazy" alt="" />`
+      : '';
+    const titleAttr = channelId && channelId !== name ? ` title="${escapeHtml(channelId)}"` : '';
+    if (url) {
+      return `<a class="bt-hist-channel" target="_blank" rel="noopener noreferrer" href="${escapeHtml(url)}"${titleAttr}>${avatarHtml}<span>${escapeHtml(name)}</span></a>`;
+    }
+    return `<span class="bt-hist-channel"${titleAttr}>${avatarHtml}<span>${escapeHtml(name)}</span></span>`;
+  }
+
+  function renderCompactRuleTrigger(ruleStr, isEn) {
+    const clean = String(ruleStr || '').trim();
+    if (!clean) return '';
+    const btnLabel = isEn ? 'Rule' : 'Правило';
+    return `<button type="button" class="bt-rule-toggle-btn" data-action="toggle-rule-box" data-rule="${escapeHtml(clean)}">${btnLabel}</button>`;
+  }
+
   function renderVideoHistoryList() {
     const container = $('hist-videos-list');
     if (!container) return;
@@ -1547,17 +1854,14 @@
     if (countEl) countEl.textContent = String(rawVideos.length);
     updateNavHistoryBadge();
 
-    updateRuleFilterButtonLabel();
     const filtered = getFilteredVideoHistoryItems();
     updateSelectAllButtons();
+    updateSendNotInterestedButton();
 
     if (filtered.length === 0) {
       container.innerHTML = `<article class="round border surface-container-low center-align padding"><p>${escapeHtml(dict.hist_empty_videos)}</p></article>`;
       return;
     }
-
-    const lblChannel = isEn ? 'Channel:' : 'Канал:';
-    const lblPublished = isEn ? 'Published:' : 'Вышло:';
 
     container.innerHTML = filtered.map((item) => {
       const isSelected = selectedHistoryIds.videos.has(item.id);
@@ -1565,14 +1869,19 @@
       const channelUrl = buildChannelHref(item.channelId, item.channelName);
       const thumbUrl = item.thumbnail || (item.videoId ? `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/mqdefault.jpg` : '');
       const titleText = item.title || item.videoId || dict.hist_untitled;
+      const titleRendered = (item.matchedWord && item.ruleType === 'title')
+        ? highlightQuoteHtml(titleText, item.matchedWord)
+        : escapeHtml(titleText);
 
       const safeChannelName = (!looksLikeViewsOrTimeUi(item.channelName) ? item.channelName : '') || '';
       const channelText = safeChannelName || item.channelId || dict.hist_unknown_channel;
       const thumbBadge = item.duration || '';
       const resolvedPub = resolvePublishedDateUi(item.publishedTime, item.timestamp);
+      const viewsStr = formatCompactViews(item.viewCount, isEn);
 
+      const shortsBadge = item.isShort ? `<span class="bt-hist-shorts-badge">Shorts</span>` : '';
       const thumbInner = thumbUrl
-        ? `<img src="${escapeHtml(thumbUrl)}" loading="lazy" alt="" />${thumbBadge ? `<span class="bt-hist-dur">${escapeHtml(thumbBadge)}</span>` : ''}`
+        ? `<img src="${escapeHtml(thumbUrl)}" loading="lazy" alt="" />${shortsBadge}${thumbBadge ? `<span class="bt-hist-dur">${escapeHtml(thumbBadge)}</span>` : ''}`
         : `<i>smart_display</i>`;
 
       const thumbHtml = videoUrl
@@ -1580,34 +1889,19 @@
         : `<div class="bt-hist-thumb">${thumbInner}</div>`;
 
       const titleHtml = videoUrl
-        ? `<a class="bt-hist-title" target="_blank" rel="noopener noreferrer" href="${escapeHtml(videoUrl)}" title="${escapeHtml(titleText)}">${escapeHtml(titleText)}</a>`
-        : `<span class="bt-hist-title" title="${escapeHtml(titleText)}">${escapeHtml(titleText)}</span>`;
+        ? `<a class="bt-hist-title" target="_blank" rel="noopener noreferrer" href="${escapeHtml(videoUrl)}" title="${escapeHtml(titleText)}">${titleRendered}</a>`
+        : `<span class="bt-hist-title" title="${escapeHtml(titleText)}">${titleRendered}</span>`;
 
-      const formatChip = item.isShort
-        ? `<span class="chip small round tertiary-container"><i>bolt</i><span>${escapeHtml(dict.hist_badge_shorts)}</span></span>`
-        : `<span class="chip small round fill"><i>smart_display</i><span>${escapeHtml(dict.hist_badge_video)}</span></span>`;
+      const channelHtml = renderChannelInline(channelText, channelUrl, item.channelAvatar, item.channelId, item.channels, isEn);
+      const viewsHtml = viewsStr ? `<span class="bt-hist-meta-item">${escapeHtml(viewsStr)}</span>` : '';
+      const pubHtml = resolvedPub ? `<span class="bt-hist-meta-item">${escapeHtml(resolvedPub)}</span>` : '';
 
-      const channelChip = channelUrl
-        ? `<a class="chip small round border" target="_blank" rel="noopener noreferrer" href="${escapeHtml(channelUrl)}"><i>person</i><span>${escapeHtml(lblChannel)} ${escapeHtml(channelText)}</span></a>`
-        : `<span class="chip small round border"><i>person</i><span>${escapeHtml(lblChannel)} ${escapeHtml(channelText)}</span></span>`;
-
-      const chIdChip = (item.channelId && item.channelId !== safeChannelName)
-        ? `<span class="chip small round border"><i>badge</i><span>${escapeHtml(dict.hist_label_channel_id)} ${escapeHtml(item.channelId)}</span></span>`
-        : '';
-
-      const viewsChip = item.viewCount
-        ? `<span class="chip small round border"><i>visibility</i><span>${escapeHtml(dict.hist_label_views)} ${escapeHtml(item.viewCount)}</span></span>`
-        : '';
-
-      const pubChip = resolvedPub
-        ? `<span class="chip small round border"><i>calendar_today</i><span>${escapeHtml(lblPublished)} ${escapeHtml(resolvedPub)}</span></span>`
-        : '';
-
+      const groupName = item.groupName || (storageData.ruleGroupMap && item.rule && storageData.ruleGroupMap[item.rule]) || '';
       const ruleTypeLabel = getRuleTypeLabel(item.ruleType);
-      const ruleValHtml = renderCollapsibleRuleChip(item.rule, dict);
-      const matchedWordHtml = (item.matchedWord && item.matchedWord.toLowerCase() !== String(item.rule || '').toLowerCase())
-        ? `<span class="chip small round secondary-container"><i>search</i><span>${escapeHtml(dict.hist_label_match)} ${escapeHtml(item.matchedWord)}</span></span>`
+      const matchText = (item.matchedWord && item.matchedWord.toLowerCase() !== String(item.rule || '').toLowerCase())
+        ? item.matchedWord
         : '';
+      const ruleBtnHtml = renderCompactRuleTrigger(item.rule, isEn);
 
       return `
         <article class="round border surface-container-low bt-hist-card md3-history-card${isSelected ? ' selected-for-export' : ''}" data-item-id="${escapeHtml(item.id)}">
@@ -1622,22 +1916,22 @@
                 ${titleHtml}
                 <div class="bt-hist-right">
                   <span class="bt-hist-time">${escapeHtml(formatTimestamp(item.timestamp))}</span>
+                  ${(item.notInterestedToken && !item.notInterestedSent) ? `<button type="button" class="circle small transparent md3-history-not-interested-btn" data-ni-id="${escapeHtml(item.id)}" title="${escapeHtml(dict.hist_tip_not_interested)}"><i>thumb_down_off_alt</i></button>` : ''}
                   <button type="button" class="circle small transparent md3-history-export-single-btn" data-export-target="videos" data-export-id="${escapeHtml(item.id)}" title="${escapeHtml(dict.hist_export_single_tip)}"><i>download</i></button>
-                  <button type="button" class="circle small transparent md3-history-del-btn" data-del-target="videos" data-del-id="${escapeHtml(item.id)}" title="Удалить"><i>close</i></button>
+                  <button type="button" class="circle small transparent md3-history-del-btn" data-del-target="videos" data-del-id="${escapeHtml(item.id)}" title="${escapeHtml(dict.btn_delete_item)}"><i>close</i></button>
                 </div>
               </div>
               <div class="bt-hist-meta">
-                ${formatChip}
-                ${channelChip}
-                ${chIdChip}
-                ${viewsChip}
-                ${pubChip}
+                ${channelHtml}
+                ${viewsHtml}
+                ${pubHtml}
               </div>
               <div class="bt-hist-rule-row">
-                ${(item.groupName || (storageData.ruleGroupMap && item.rule && storageData.ruleGroupMap[item.rule])) ? `<span class="chip small round tertiary-container"><i>folder</i><span>${escapeHtml(item.groupName || storageData.ruleGroupMap[item.rule])}</span></span>` : ''}
+                ${groupName ? `<span class="chip small round fill"><i>folder</i><span>${escapeHtml(groupName)}</span></span>` : ''}
                 <span class="chip small round primary-container"><i>rule</i><span>${escapeHtml(ruleTypeLabel)}</span></span>
-                ${ruleValHtml}
-                ${matchedWordHtml}
+                ${matchText ? `<span class="chip small round secondary-container"><i>search</i><span>${escapeHtml(matchText)}</span></span>` : ''}
+                ${ruleBtnHtml}
+                ${item.notInterestedSent ? `<span class="chip small round border"><i>thumb_down</i><span>${escapeHtml(dict.hist_not_interested_sent)}</span></span>` : ''}
               </div>
             </div>
           </div>
@@ -1665,8 +1959,6 @@
       return;
     }
 
-    const lblChannel = isEn ? 'Channel:' : 'Канал:';
-
     container.innerHTML = filtered.map((item) => {
       const isSelected = selectedHistoryIds.subtitles.has(item.id);
       const videoUrl = buildVideoHref(item.videoId, item.isShort);
@@ -1676,9 +1968,12 @@
       const safeChannelName = (!looksLikeViewsOrTimeUi(item.channelName) ? item.channelName : '') || '';
       const channelText = safeChannelName || item.channelId || dict.hist_unknown_channel;
       const thumbBadge = item.duration || '';
+      const resolvedPub = resolvePublishedDateUi(item.publishedTime, item.timestamp);
+      const viewsStr = formatCompactViews(item.viewCount, isEn);
 
+      const shortsBadge = item.isShort ? `<span class="bt-hist-shorts-badge">Shorts</span>` : '';
       const thumbInner = thumbUrl
-        ? `<img src="${escapeHtml(thumbUrl)}" loading="lazy" alt="" />${thumbBadge ? `<span class="bt-hist-dur">${escapeHtml(thumbBadge)}</span>` : ''}`
+        ? `<img src="${escapeHtml(thumbUrl)}" loading="lazy" alt="" />${shortsBadge}${thumbBadge ? `<span class="bt-hist-dur">${escapeHtml(thumbBadge)}</span>` : ''}`
         : `<i>subtitles</i>`;
 
       const thumbHtml = videoUrl
@@ -1689,31 +1984,17 @@
         ? `<a class="bt-hist-title" target="_blank" rel="noopener noreferrer" href="${escapeHtml(videoUrl)}" title="${escapeHtml(titleText)}">${escapeHtml(titleText)}</a>`
         : `<span class="bt-hist-title" title="${escapeHtml(titleText)}">${escapeHtml(titleText)}</span>`;
 
-      const formatChip = item.isShort
-        ? `<span class="chip small round tertiary-container"><i>bolt</i><span>${escapeHtml(dict.hist_badge_shorts)}</span></span>`
-        : `<span class="chip small round fill"><i>smart_display</i><span>${escapeHtml(dict.hist_badge_video)}</span></span>`;
+      const channelHtml = renderChannelInline(channelText, channelUrl, item.channelAvatar, item.channelId, item.channels, isEn);
+      const viewsHtml = viewsStr ? `<span class="bt-hist-meta-item">${escapeHtml(viewsStr)}</span>` : '';
+      const pubHtml = resolvedPub ? `<span class="bt-hist-meta-item">${escapeHtml(resolvedPub)}</span>` : '';
 
-      const channelChip = channelUrl
-        ? `<a class="chip small round border" target="_blank" rel="noopener noreferrer" href="${escapeHtml(channelUrl)}"><i>person</i><span>${escapeHtml(lblChannel)} ${escapeHtml(channelText)}</span></a>`
-        : `<span class="chip small round border"><i>person</i><span>${escapeHtml(lblChannel)} ${escapeHtml(channelText)}</span></span>`;
-
-      const chIdChip = (item.channelId && item.channelId !== safeChannelName)
-        ? `<span class="chip small round border"><i>badge</i><span>${escapeHtml(dict.hist_label_channel_id)} ${escapeHtml(item.channelId)}</span></span>`
-        : '';
-
-      const viewsChip = item.viewCount
-        ? `<span class="chip small round border"><i>visibility</i><span>${escapeHtml(dict.hist_label_views)} ${escapeHtml(item.viewCount)}</span></span>`
-        : '';
-
-      const ruleTypeLabel = getRuleTypeLabel(item.ruleType || 'subtitle');
       const rulesList = Array.isArray(item.rules) ? item.rules.filter(Boolean) : [];
       const wordsList = Array.isArray(item.matchedWords) ? item.matchedWords.filter(Boolean) : [];
       const tcs = Array.isArray(item.timecodes) ? item.timecodes : [];
 
-      const rulesChipHtml = rulesList.length > 0 ? renderCollapsibleRuleChip(rulesList.join(', '), dict) : '';
-      const wordsChipHtml = wordsList.length > 0
-        ? `<span class="chip small round secondary-container"><i>search</i><span>${escapeHtml(dict.hist_label_match)} ${escapeHtml(wordsList.join(', '))}</span></span>`
-        : '';
+      const firstRule = rulesList[0] || '';
+      const groupName = item.groupName || (storageData.ruleGroupMap && firstRule && storageData.ruleGroupMap[firstRule]) || '';
+      const ruleBtnHtml = rulesList.length > 0 ? renderCompactRuleTrigger(rulesList.join(', '), isEn) : '';
 
       const summaryHtml = item.summary ? `<div class="bt-hist-summary">${escapeHtml(item.summary)}</div>` : '';
 
@@ -1745,19 +2026,18 @@
                 <div class="bt-hist-right">
                   <span class="bt-hist-time">${escapeHtml(formatTimestamp(item.timestamp))}</span>
                   <button type="button" class="circle small transparent md3-history-export-single-btn" data-export-target="subtitles" data-export-id="${escapeHtml(item.id)}" title="${escapeHtml(dict.hist_export_single_tip)}"><i>download</i></button>
-                  <button type="button" class="circle small transparent md3-history-del-btn" data-del-target="subtitles" data-del-id="${escapeHtml(item.id)}" title="Удалить"><i>close</i></button>
+                  <button type="button" class="circle small transparent md3-history-del-btn" data-del-target="subtitles" data-del-id="${escapeHtml(item.id)}" title="${isEn ? 'Delete' : 'Удалить'}"><i>close</i></button>
                 </div>
               </div>
               <div class="bt-hist-meta">
-                ${formatChip}
-                ${channelChip}
-                ${chIdChip}
-                ${viewsChip}
+                ${channelHtml}
+                ${viewsHtml}
+                ${pubHtml}
               </div>
               <div class="bt-hist-rule-row">
-                <span class="chip small round primary-container"><i>subtitles</i><span>${escapeHtml(ruleTypeLabel)}</span></span>
-                ${rulesChipHtml}
-                ${wordsChipHtml}
+                ${groupName ? `<span class="chip small round fill"><i>folder</i><span>${escapeHtml(groupName)}</span></span>` : ''}
+                ${wordsList.length > 0 ? `<span class="chip small round secondary-container"><i>search</i><span>${escapeHtml(wordsList.join(', '))}</span></span>` : ''}
+                ${ruleBtnHtml}
               </div>
             </div>
           </div>
@@ -1787,40 +2067,25 @@
       return;
     }
 
-    const lblAuthor = isEn ? 'Author:' : 'Автор:';
-    const lblVideo = isEn ? 'Video:' : 'Видео:';
-
     container.innerHTML = filtered.map((item) => {
       const isSelected = selectedHistoryIds.comments.has(item.id);
       const videoUrl = buildVideoHref(item.videoId, item.isShort);
       const channelUrl = buildChannelHref(item.authorChannelId, item.authorName);
       const authorText = item.authorName || item.authorChannelId || dict.hist_unknown_channel;
       const videoLabel = item.videoTitle || item.videoId || '';
+      const resolvedPub = resolvePublishedDateUi(item.publishedTime, item.timestamp);
       const commentBodyHtml = item.commentText
         ? highlightQuoteHtml(item.commentText, item.matchedWord)
         : escapeHtml(dict.hist_untitled);
 
-      const formatChip = item.isShort
-        ? `<span class="chip small round tertiary-container"><i>bolt</i><span>${escapeHtml(dict.hist_badge_shorts)}</span></span>`
-        : `<span class="chip small round fill"><i>smart_display</i><span>${escapeHtml(dict.hist_badge_video)}</span></span>`;
-
-      const authorChip = channelUrl
-        ? `<a class="chip small round border" target="_blank" rel="noopener noreferrer" href="${escapeHtml(channelUrl)}"><i>person</i><span>${escapeHtml(lblAuthor)} ${escapeHtml(authorText)}</span></a>`
-        : `<span class="chip small round border"><i>person</i><span>${escapeHtml(lblAuthor)} ${escapeHtml(authorText)}</span></span>`;
-
-      const chIdChip = (item.authorChannelId && item.authorChannelId !== item.authorName)
-        ? `<span class="chip small round border"><i>badge</i><span>${escapeHtml(dict.hist_label_channel_id)} ${escapeHtml(item.authorChannelId)}</span></span>`
+      const authorHtml = renderChannelInline(authorText, channelUrl, item.authorAvatar, item.authorChannelId, null, isEn);
+      const pubHtml = resolvedPub ? `<span class="bt-hist-meta-item">${escapeHtml(resolvedPub)}</span>` : '';
+      const videoLinkHtml = videoUrl && videoLabel
+        ? `<a class="bt-hist-video-link" target="_blank" rel="noopener noreferrer" href="${escapeHtml(videoUrl)}" title="${escapeHtml(videoLabel)}">${escapeHtml(videoLabel)}</a>`
         : '';
 
-      const videoChip = videoUrl
-        ? `<a class="chip small round border" target="_blank" rel="noopener noreferrer" href="${escapeHtml(videoUrl)}"><i>play_arrow</i><span>${escapeHtml(lblVideo)} ${escapeHtml(videoLabel)}</span></a>`
-        : '';
-
-      const ruleTypeLabel = getRuleTypeLabel(item.ruleType || 'comment');
-      const ruleChipHtml = item.rule ? renderCollapsibleRuleChip(item.rule, dict) : '';
-      const wordChipHtml = item.matchedWord
-        ? `<span class="chip small round secondary-container"><i>search</i><span>${escapeHtml(dict.hist_label_match)} ${escapeHtml(item.matchedWord)}</span></span>`
-        : '';
+      const groupName = item.groupName || (storageData.ruleGroupMap && item.rule && storageData.ruleGroupMap[item.rule]) || '';
+      const ruleBtnHtml = renderCompactRuleTrigger(item.rule, isEn);
 
       return `
         <article class="round border surface-container-low bt-hist-card md3-history-card${isSelected ? ' selected-for-export' : ''}" data-item-id="${escapeHtml(item.id)}">
@@ -1831,7 +2096,7 @@
             </label>
             <div class="bt-hist-body">
               <div class="bt-hist-title-row">
-                <div class="bt-hist-title">${commentBodyHtml}</div>
+                <div class="bt-hist-comment-text">${commentBodyHtml}</div>
                 <div class="bt-hist-right">
                   <span class="bt-hist-time">${escapeHtml(formatTimestamp(item.timestamp))}</span>
                   <button type="button" class="circle small transparent md3-history-export-single-btn" data-export-target="comments" data-export-id="${escapeHtml(item.id)}" title="${escapeHtml(dict.hist_export_single_tip)}"><i>download</i></button>
@@ -1839,15 +2104,15 @@
                 </div>
               </div>
               <div class="bt-hist-meta">
-                ${formatChip}
-                ${authorChip}
-                ${chIdChip}
-                ${videoChip}
+                ${authorHtml}
+                ${pubHtml}
+                ${item.isShort ? `<span class="bt-hist-meta-item">Shorts</span>` : ''}
+                ${videoLinkHtml}
               </div>
               <div class="bt-hist-rule-row">
-                <span class="chip small round primary-container"><i>comment</i><span>${escapeHtml(ruleTypeLabel)}</span></span>
-                ${ruleChipHtml}
-                ${wordChipHtml}
+                ${groupName ? `<span class="chip small round fill"><i>folder</i><span>${escapeHtml(groupName)}</span></span>` : ''}
+                ${item.matchedWord ? `<span class="chip small round secondary-container"><i>search</i><span>${escapeHtml(item.matchedWord)}</span></span>` : ''}
+                ${ruleBtnHtml}
               </div>
             </div>
           </div>
@@ -2079,10 +2344,10 @@
         ['timestamp', isEn ? 'Time' : 'Время']
       ].filter(([k]) => cols[k]);
 
-      const escMd = (v) => String(v || '—').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+      const escMd = (v) => String(v || '-').replace(/\|/g, '\\|').replace(/\n/g, ' ');
       const lines = [];
       if (incHeader) {
-        lines.push(`# ${isEn ? 'BlockTube Trigger History' : 'История срабатываний BlockTube'} — ${records.length}`);
+        lines.push(`# ${isEn ? 'BlockTube Trigger History' : 'История срабатываний BlockTube'} - ${records.length}`);
         lines.push('');
       }
       if (colOrder.length > 0) {
@@ -2098,13 +2363,13 @@
     if (fmt === 'md_list') {
       const lines = [];
       if (incHeader) {
-        lines.push(`# ${isEn ? 'BlockTube Trigger History' : 'История срабатываний BlockTube'} — ${records.length}`);
+        lines.push(`# ${isEn ? 'BlockTube Trigger History' : 'История срабатываний BlockTube'} - ${records.length}`);
         lines.push('');
       }
       records.forEach((r, idx) => {
         const prefix = incNum ? `${idx + 1}. ` : '- ';
         const titlePart = r.title ? `**${r.title}**` : (r.videoUrl || 'Видео');
-        const linkPart = (r.videoUrl && r.title) ? ` — [Открыть видео](${r.videoUrl})` : '';
+        const linkPart = (r.videoUrl && r.title) ? ` - [Открыть видео](${r.videoUrl})` : '';
         lines.push(`${prefix}${titlePart}${linkPart}`);
         const metaParts = [];
         if (r.channelName) metaParts.push(`Канал: ${r.channelUrl ? `[${r.channelName}](${r.channelUrl})` : r.channelName}`);
@@ -2114,7 +2379,7 @@
         if (metaParts.length) lines.push(`   - ${metaParts.join(' • ')}`);
         const trigParts = [];
         if (r.ruleType) trigParts.push(`Фильтр: \`${r.ruleType}\``);
-        if (r.matchedWord) trigParts.push(`Триггер: **«${r.matchedWord}»**`);
+        if (r.matchedWord) trigParts.push(`Триггер: **"${r.matchedWord}"**`);
         if (r.rule) trigParts.push(`Правило: \`${r.rule}\``);
         if (trigParts.length) lines.push(`   - ${trigParts.join(' • ')}`);
         if (r.summary) lines.push(`   - Сводка: ${r.summary}`);
@@ -2130,7 +2395,7 @@
 
     const lines = [];
     if (incHeader) {
-      lines.push(`${isEn ? 'AntiShit — History' : 'AntiShit — История'} — ${records.length}`);
+      lines.push(`${isEn ? 'AntiShit - History' : 'AntiShit - История'} - ${records.length}`);
       lines.push('========================================');
       lines.push('');
     }
@@ -2139,14 +2404,14 @@
       const headerPieces = [r.title, r.contentType, r.duration].filter(Boolean);
       lines.push(`${prefix}${headerPieces.join(' ') || r.videoUrl || 'Видео'}`);
       if (r.videoUrl) lines.push(`   Ссылка: ${r.videoUrl}`);
-      if (r.channelName) lines.push(`   Канал: ${r.channelName}${r.channelUrl ? ` — ${r.channelUrl}` : ''}`);
+      if (r.channelName) lines.push(`   Канал: ${r.channelName}${r.channelUrl ? ` - ${r.channelUrl}` : ''}`);
       if (r.videoId) lines.push(`   Video ID: ${r.videoId}`);
       if (r.channelId) lines.push(`   Channel ID: ${r.channelId}`);
       if (r.viewsAndDate) lines.push(`   Инфо: ${r.viewsAndDate}`);
       if (r.ruleType || r.matchedWord) {
         const trig = [
           r.ruleType ? `Фильтр: ${r.ruleType}` : '',
-          r.matchedWord ? `Совпадение: «${r.matchedWord}»` : ''
+          r.matchedWord ? `Совпадение: "${r.matchedWord}"` : ''
         ].filter(Boolean).join(' | ');
         lines.push(`   ${trig}`);
       }
@@ -2206,8 +2471,10 @@
   window.addEventListener('hashchange', () => {
     if (window.location.hash === '#history') {
       switchMainView('history', false);
+    } else if (window.location.hash === '#params') {
+      switchMainView('params', false);
     } else {
-      switchMainView('settings', false);
+      switchMainView('filters', false);
     }
   });
 
@@ -2219,18 +2486,29 @@
         subtitles: Array.isArray(next.subtitles) ? next.subtitles : [],
         comments: Array.isArray(next.comments) ? next.comments : []
       };
+      refreshHistoryGroupSelect();
       renderHistoryViews();
     }
     if (has.call(changes, 'activeUiView') && changes.activeUiView.newValue) {
-      const targetView = changes.activeUiView.newValue === 'history' ? 'history' : 'settings';
+      const targetView = changes.activeUiView.newValue === 'history' ? 'history' : 'filters';
       chrome.storage.local.remove(['activeUiView', 'activeUiViewTs']);
       switchMainView(targetView, true);
     }
     if (has.call(changes, 'storageData') && changes.storageData.newValue) {
       const nextSd = normalizeConfig(changes.storageData.newValue);
-      const saveHist = !!(nextSd.options && nextSd.options.save_history !== false);
+      const saveHist = !!(nextSd.options && nextSd.options.save_history);
       if ($('history_live_toggle')) $('history_live_toggle').checked = saveHist;
       if ($('disable_comments')) $('disable_comments').checked = !!(nextSd.options && nextSd.options.disable_comments);
+      if ($('auto_not_interested')) $('auto_not_interested').checked = !!(nextSd.options && nextSd.options.auto_not_interested);
+      const hasUnsaved = $('save_btn') && !$('save_btn').classList.contains('disabled-btn');
+      if (!hasUnsaved && isLoggedIn) {
+        storageData = nextSd;
+        ensureRuleGroups(storageData);
+        renderRuleGroupsBar();
+        loadActiveGroupIntoEditors();
+        refreshHistoryGroupSelect();
+        $('save_btn').classList.add('disabled-btn');
+      }
     }
   });
 
@@ -2358,9 +2636,21 @@
   if ($('hist_vid_group_filter')) {
     $('hist_vid_group_filter').addEventListener('change', renderVideoHistoryList);
   }
+  if ($('hist_sub_group_filter')) {
+    $('hist_sub_group_filter').addEventListener('change', renderSubtitleHistoryList);
+  }
+  if ($('hist_cmt_group_filter')) {
+    $('hist_cmt_group_filter').addEventListener('change', renderCommentHistoryList);
+  }
   if ($('btn-add-rule-group')) {
-    $('btn-add-rule-group').addEventListener('click', () => {
-      const name = prompt('Название новой группы правил (например: Нейросети)');
+    $('btn-add-rule-group').addEventListener('click', async () => {
+      const isEn = storageData.uiLang === 'en';
+      const dict = I18N[isEn ? 'en' : 'ru'];
+      const name = await openAppDialog({
+        title: dict.group_prompt_new,
+        mode: 'prompt',
+        confirmText: isEn ? 'Create' : 'Создать'
+      });
       if (!name || !name.trim()) return;
       flushActiveGroupFromEditors();
       const newId = 'grp_' + Date.now().toString(36);
@@ -2370,7 +2660,7 @@
         enabled: true,
         filterData: makeEmptyGroupFilterData()
       });
-      activeRuleGroupId = newId;
+      persistActiveRuleGroupId(newId);
       loadActiveGroupIntoEditors();
       renderRuleGroupsBar();
       refreshHistoryGroupSelect();
@@ -2403,6 +2693,13 @@
         visible.forEach(x => selectedHistoryIds.videos.add(x.id));
       }
       renderVideoHistoryList();
+    });
+  }
+
+  if ($('btn_send_not_interested_videos')) {
+    $('btn_send_not_interested_videos').addEventListener('click', () => {
+      const pending = getPendingNotInterestedVideoItems();
+      sendNotInterestedForItems(pending, $('btn_send_not_interested_videos'));
     });
   }
 
@@ -2513,14 +2810,28 @@
   }
 
   if ($('btn_clear_history')) {
-    $('btn_clear_history').addEventListener('click', () => {
-      chrome.runtime.sendMessage({ type: 'clearTriggerHistory', target: 'all' }, () => {
-        triggerHistoryData = { videos: [], subtitles: [], comments: [] };
-        selectedHistoryIds.videos.clear();
-        selectedHistoryIds.subtitles.clear();
-        selectedHistoryIds.comments.clear();
+    $('btn_clear_history').addEventListener('click', async () => {
+      const isEn = storageData.uiLang === 'en';
+      const dict = I18N[isEn ? 'en' : 'ru'];
+      const ok = await openAppDialog({
+        title: dict.hist_clear,
+        message: dict.hist_confirm_clear,
+        mode: 'confirm',
+        confirmText: isEn ? 'Clear' : 'Очистить'
+      });
+      if (!ok) return;
+      const target = currentHistSubTab || 'videos';
+      chrome.runtime.sendMessage({ type: 'clearTriggerHistory', target }, () => {
+        if (target === 'videos' || target === 'subtitles' || target === 'comments') {
+          triggerHistoryData[target] = [];
+          if (selectedHistoryIds[target]) selectedHistoryIds[target].clear();
+        } else {
+          triggerHistoryData = { videos: [], subtitles: [], comments: [] };
+          selectedHistoryIds.videos.clear();
+          selectedHistoryIds.subtitles.clear();
+          selectedHistoryIds.comments.clear();
+        }
         renderHistoryViews();
-        const dict = I18N[storageData.uiLang === 'en' ? 'en' : 'ru'];
         setLabel('status_save', dict.msg_history_cleared);
       });
     });
@@ -2541,9 +2852,38 @@
       const card = cb.closest('.md3-history-card');
       if (card) card.classList.toggle('selected-for-export', cb.checked);
       updateSelectAllButtons();
+      if (target === 'videos') updateSendNotInterestedButton();
     });
 
     $('history-view').addEventListener('click', (e) => {
+      const niBtn = e.target.closest('.md3-history-not-interested-btn');
+      if (niBtn) {
+        const id = niBtn.getAttribute('data-ni-id');
+        const found = (triggerHistoryData.videos || []).find(x => x.id === id);
+        if (found) {
+          sendNotInterestedForItems([found], niBtn);
+        }
+        return;
+      }
+
+      const toggleRuleBoxBtn = e.target.closest('button[data-action="toggle-rule-box"]');
+      if (toggleRuleBoxBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const row = toggleRuleBoxBtn.closest('.bt-hist-rule-row');
+        if (row) {
+          const existingBox = row.querySelector('.bt-rule-expanded-box');
+          if (existingBox) {
+            existingBox.remove();
+          } else {
+            const box = document.createElement('div');
+            box.className = 'bt-rule-expanded-box';
+            box.textContent = toggleRuleBoxBtn.getAttribute('data-rule') || '';
+            row.appendChild(box);
+          }
+        }
+        return;
+      }
       const ruleBtn = e.target.closest('[data-action="toggle-rule"]');
       if (ruleBtn) {
         const chip = ruleBtn.closest('.md3-rule-collapsible');

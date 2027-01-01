@@ -815,7 +815,7 @@
     if (storageData.options.shorts) {
       return { ruleType: 'shorts', rule: '', matchedWord: '', reasonText: 'Опция Блокировать YouTube Shorts включена' };
     }
-    if (storageData.options.block_ai_labeled !== false && deep.isAiLabeled) {
+    if (storageData.options.block_ai_labeled && deep.isAiLabeled) {
       return { ruleType: 'aiLabeled', rule: 'ИИ', matchedWord: '', reasonText: `Метка ИИ-контента: ${deep.aiReason || 'ИИ'}` };
     }
     const vidMatch = findFirstMatchingRegex(deep.videoIds, storageData.filterData.videoId);
@@ -1053,6 +1053,78 @@
       thumbnail = `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
     }
 
+    let channelAvatar = '';
+    const channels = [];
+    const normAvUrl = (u) => (typeof u === 'string' && u) ? (u.startsWith('//') ? `https:${u}` : u) : '';
+
+    const stackAvatars = getObjectByPath(obj, 'metadata.lockupMetadataViewModel.image.avatarStackViewModel.avatars') ||
+                         getObjectByPath(obj, 'avatar.avatarStackViewModel.avatars');
+    if (Array.isArray(stackAvatars) && stackAvatars.length > 0) {
+      const avUrls = stackAvatars.map((item) => {
+        const srcs = item?.avatarViewModel?.image?.sources || item?.image?.sources;
+        return Array.isArray(srcs) && srcs[0] ? normAvUrl(srcs[0].url) : '';
+      }).filter(Boolean);
+      if (avUrls[0]) channelAvatar = avUrls[0];
+
+      const chNameParts = [];
+      const rows = getObjectByPath(obj, 'metadata.lockupMetadataViewModel.metadata.contentMetadataViewModel.metadataRows');
+      if (Array.isArray(rows) && rows[0] && Array.isArray(rows[0].metadataParts)) {
+        const firstText = rows[0].metadataParts[0]?.text;
+        const fullTxt = firstText && typeof firstText.content === 'string' ? firstText.content.trim() : '';
+        const runs = firstText && Array.isArray(firstText.commandRuns) ? firstText.commandRuns : [];
+        for (let i = 0; i < runs.length; i++) {
+          const r = runs[i];
+          const be = r?.onTap?.innertubeCommand?.browseEndpoint;
+          const seg = (fullTxt && Number.isFinite(r.startIndex) && Number.isFinite(r.length))
+            ? fullTxt.slice(r.startIndex, r.startIndex + r.length).trim()
+            : '';
+          if (seg && be?.browseId) {
+            chNameParts.push({ name: seg, channelId: be.browseId });
+          }
+        }
+        if (chNameParts.length < 2 && fullTxt) {
+          const splitNames = fullTxt.split(/\s+(?:и|and)\s+|,\s*/i).map(s => s.trim()).filter(Boolean);
+          if (splitNames.length >= 2) {
+            splitNames.forEach((n, idx) => {
+              chNameParts[idx] = chNameParts[idx] || { name: n, channelId: idx === 0 ? channelId.trim() : '' };
+            });
+          }
+        }
+      }
+      if (chNameParts.length >= 2 || avUrls.length >= 2) {
+        const total = Math.max(chNameParts.length, avUrls.length);
+        for (let i = 0; i < total; i++) {
+          const p = chNameParts[i] || {};
+          if (p.name || avUrls[i]) {
+            channels.push({
+              name: p.name || '',
+              channelId: p.channelId || '',
+              avatar: avUrls[i] || ''
+            });
+          }
+        }
+      }
+    }
+
+    if (!channelAvatar) {
+      const avatarSources = getObjectByPath(obj, 'channelThumbnailSupportedRenderers.channelThumbnailWithLinkRenderer.thumbnail.thumbnails') ||
+                            getObjectByPath(obj, 'channelThumbnail.thumbnails') ||
+                            getObjectByPath(obj, 'metadata.lockupMetadataViewModel.image.decoratedAvatarViewModel.avatar.avatarViewModel.image.sources') ||
+                            getObjectByPath(obj, 'avatar.decoratedAvatarViewModel.avatar.avatarViewModel.image.sources') ||
+                            getObjectByPath(obj, 'authorThumbnail.thumbnails');
+      if (Array.isArray(avatarSources) && avatarSources.length > 0) {
+        channelAvatar = normAvUrl(avatarSources[0]?.url);
+      }
+    }
+    if (!channelAvatar && saved.channelAvatar) {
+      channelAvatar = saved.channelAvatar;
+    }
+
+    const notInterestedToken = extractNotInterestedToken(obj, objectType);
+    if (videoId && notInterestedToken) {
+      window.__bt_video_meta[videoId] = Object.assign({}, window.__bt_video_meta[videoId] || {}, { notInterestedToken });
+    }
+
     return {
       videoId,
       title: title.trim(),
@@ -1062,12 +1134,297 @@
       viewCount: viewCount.trim(),
       publishedTime: publishedTime.trim(),
       isShort,
-      thumbnail
+      thumbnail,
+      channelAvatar,
+      channels,
+      notInterestedToken
     };
   }
 
+  const SKIP_FEEDBACK_WALK_KEYS = new Set([
+    'loggingDirectives', 'accessibility', 'accessibilityData', 'clientVeSpec',
+    'visualElement', 'trackingParams', 'clickTrackingParams', 'veMetadata', 'blockTube'
+  ]);
+
+  function extractFeedbackTokenFromNode(node, depth = 0, visited = new Set(), budget = { left: 200 }) {
+    if (!node || typeof node !== 'object' || depth > 14 || budget.left <= 0) return '';
+    if (visited.has(node)) return '';
+    visited.add(node);
+    budget.left--;
+
+    if (node.feedbackEndpoint && typeof node.feedbackEndpoint.feedbackToken === 'string' && node.feedbackEndpoint.feedbackToken.length > 10) {
+      return node.feedbackEndpoint.feedbackToken;
+    }
+    if (Array.isArray(node)) {
+      for (let i = 0; i < node.length; i++) {
+        const found = extractFeedbackTokenFromNode(node[i], depth + 1, visited, budget);
+        if (found) return found;
+      }
+      return '';
+    }
+    const keys = Object.keys(node);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (SKIP_FEEDBACK_WALK_KEYS.has(k)) continue;
+      const val = node[k];
+      if (val && typeof val === 'object') {
+        const found = extractFeedbackTokenFromNode(val, depth + 1, visited, budget);
+        if (found) return found;
+      }
+    }
+    return '';
+  }
+
+  function findListItemsInRenderer(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    const directLockup = getObjectByPath(obj, 'metadata.lockupMetadataViewModel.menuButton.buttonViewModel.onTap.innertubeCommand.showSheetCommand.panelLoadingStrategy.inlineContent.sheetViewModel.content.listViewModel.listItems');
+    if (Array.isArray(directLockup) && directLockup.length > 0) return directLockup;
+
+    const directShorts = getObjectByPath(obj, 'menuOnTap.innertubeCommand.showSheetCommand.panelLoadingStrategy.inlineContent.sheetViewModel.content.listViewModel.listItems');
+    if (Array.isArray(directShorts) && directShorts.length > 0) return directShorts;
+
+    const walk = (node, depth) => {
+      if (!node || typeof node !== 'object' || depth > 20) return null;
+      if (Array.isArray(node.listItems) && node.listItems.length > 0 && node.listItems[0]?.listItemViewModel) {
+        return node.listItems;
+      }
+      if (node.listViewModel && Array.isArray(node.listViewModel.listItems) && node.listViewModel.listItems.length > 0) {
+        return node.listViewModel.listItems;
+      }
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length; i++) {
+          const res = walk(node[i], depth + 1);
+          if (res) return res;
+        }
+        return null;
+      }
+      const walkKeys = ['metadata', 'lockupMetadataViewModel', 'menuButton', 'buttonViewModel', 'menuOnTap', 'onTap', 'innertubeCommand', 'showSheetCommand', 'panelLoadingStrategy', 'inlineContent', 'sheetViewModel', 'content', 'listViewModel', 'serialCommand', 'commands', 'commandExecutorCommand'];
+      for (let i = 0; i < walkKeys.length; i++) {
+        const k = walkKeys[i];
+        if (node[k]) {
+          const res = walk(node[k], depth + 1);
+          if (res) return res;
+        }
+      }
+      return null;
+    };
+    return walk(obj, 0);
+  }
+
+  function extractNotInterestedToken(obj, objectType = '') {
+    if (!obj || typeof obj !== 'object') return '';
+    try {
+      const menuItems = getObjectByPath(obj, 'menu.menuRenderer.items');
+      if (Array.isArray(menuItems)) {
+        for (let i = 0; i < menuItems.length; i++) {
+          const msir = menuItems[i]?.menuServiceItemRenderer;
+          if (!msir) continue;
+          const iconType = msir?.icon?.iconType;
+          const labelTxt = String(msir?.text?.runs?.[0]?.text || msir?.text?.simpleText || '').trim().toLowerCase();
+          if (iconType === 'NOT_INTERESTED' || labelTxt === 'не интересует' || labelTxt === 'not interested') {
+            const tok = extractFeedbackTokenFromNode(msir.serviceEndpoint);
+            if (tok) {
+              console.log('[AntiShit Diag][Token] FOUND via menuRenderer', { objectType, iconType, labelTxt, tokLen: tok.length });
+              return tok;
+            }
+          }
+        }
+      }
+
+      const listItems = findListItemsInRenderer(obj);
+      if (Array.isArray(listItems)) {
+        const debugItems = [];
+        for (let i = 0; i < listItems.length; i++) {
+          const livm = listItems[i]?.listItemViewModel;
+          if (!livm) continue;
+          const imgName = livm?.leadingImage?.sources?.[0]?.clientResource?.imageName;
+          const titleText = String(livm?.title?.content || '').trim().toLowerCase();
+          debugItems.push({ imgName, titleText });
+          if (imgName === 'NOT_INTERESTED' || titleText === 'не интересует' || titleText === 'not interested') {
+            const tok = extractFeedbackTokenFromNode(livm.rendererContext);
+            if (tok) {
+              console.log('[AntiShit Diag][Token] FOUND via listViewModel', { objectType, imgName, titleText, tokLen: tok.length });
+              return tok;
+            }
+            console.warn('[AntiShit Diag][Token] Matched item but NO token in rendererContext', { objectType, imgName, titleText, rendererContext: livm.rendererContext });
+          }
+        }
+        console.log('[AntiShit Diag][Token] listItems found but no NOT_INTERESTED match', { objectType, debugItems });
+      } else {
+        console.log('[AntiShit Diag][Token] NO menuItems/listItems found', { objectType, keys: Object.keys(obj) });
+      }
+    } catch (e) {
+      console.error('[AntiShit Diag][Token] Exception:', e);
+    }
+    return '';
+  }
+
+  function readCookieValue(name) {
+    try {
+      const pairs = (document.cookie || '').split(';');
+      for (let i = 0; i < pairs.length; i++) {
+        const part = pairs[i].trim();
+        if (part.startsWith(name + '=')) {
+          return part.slice(name.length + 1);
+        }
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  async function sha1Hex(str) {
+    const data = new TextEncoder().encode(str);
+    const buf = await crypto.subtle.digest('SHA-1', data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function buildYouTubeAuthHeader() {
+    try {
+      const origin = window.location.origin || 'https://www.youtube.com';
+      const ts = Math.floor(Date.now() / 1000);
+      const sapisid = readCookieValue('SAPISID');
+      const sapisid1p = readCookieValue('__Secure-1PAPISID');
+      const sapisid3p = readCookieValue('__Secure-3PAPISID');
+      const parts = [];
+      if (sapisid) {
+        const h = await sha1Hex(`${ts} ${sapisid} ${origin}`);
+        parts.push(`SAPISIDHASH ${ts}_${h}`);
+      }
+      if (sapisid1p) {
+        const h1 = await sha1Hex(`${ts} ${sapisid1p} ${origin}`);
+        parts.push(`SAPISID1PHASH ${ts}_${h1}`);
+      }
+      if (sapisid3p) {
+        const h3 = await sha1Hex(`${ts} ${sapisid3p} ${origin}`);
+        parts.push(`SAPISID3PHASH ${ts}_${h3}`);
+      }
+      if (parts.length > 0) return parts.join(' ');
+    } catch (e) {}
+    return (window.__bt_yt_auth_headers && window.__bt_yt_auth_headers.authorization) || '';
+  }
+
+  async function sendNotInterestedFeedbackBatch(items) {
+    if (!Array.isArray(items) || items.length === 0) return { results: [], error: '' };
+    const ytContext = window.ytcfg && typeof window.ytcfg.get === 'function' ? window.ytcfg.get('INNERTUBE_CONTEXT') : null;
+    if (!ytContext) {
+      return { results: items.map(it => ({ id: it.id, videoId: it.videoId, ok: false })), error: 'NO_YT_CONTEXT' };
+    }
+
+    const cached = window.__bt_yt_auth_headers || {};
+    const authHeader = await buildYouTubeAuthHeader();
+    const headers = {
+      'content-type': 'application/json',
+      'x-origin': window.location.origin || 'https://www.youtube.com',
+      'x-youtube-client-name': String((window.ytcfg.get && window.ytcfg.get('INNERTUBE_CONTEXT_CLIENT_NAME')) || cached['x-youtube-client-name'] || '1'),
+      'x-youtube-client-version': String((window.ytcfg.get && window.ytcfg.get('INNERTUBE_CLIENT_VERSION')) || cached['x-youtube-client-version'] || '')
+    };
+    const authUser = (window.ytcfg.get && window.ytcfg.get('SESSION_INDEX') !== undefined) ? String(window.ytcfg.get('SESSION_INDEX')) : (cached['x-goog-authuser'] || '');
+    if (authUser !== '') headers['x-goog-authuser'] = authUser;
+    const visitorId = (window.ytcfg.get && window.ytcfg.get('VISITOR_DATA')) || cached['x-goog-visitor-id'] || '';
+    if (visitorId) headers['x-goog-visitor-id'] = String(visitorId);
+    const loggedIn = (window.ytcfg.get && window.ytcfg.get('LOGGED_IN') !== undefined) ? String(!!window.ytcfg.get('LOGGED_IN')) : (cached['x-youtube-bootstrap-logged-in'] || '');
+    if (loggedIn) headers['x-youtube-bootstrap-logged-in'] = loggedIn;
+    if (authHeader) headers['authorization'] = authHeader;
+
+    const rawFetch = window.__bt_orig_fetch || window.fetch;
+    const allResults = [];
+    const chunkSize = 5;
+
+    for (let offset = 0; offset < items.length; offset += chunkSize) {
+      const chunk = items.slice(offset, offset + chunkSize);
+      const bodyObj = {
+        context: ytContext,
+        feedbackTokens: chunk.map(x => x.feedbackToken),
+        isFeedbackTokenUnencrypted: false,
+        shouldMerge: false
+      };
+      try {
+        const resp = await rawFetch('/youtubei/v1/feedback?prettyPrint=false', {
+          method: 'POST',
+          credentials: 'include',
+          headers,
+          body: JSON.stringify(bodyObj)
+        });
+        let json = null;
+        if (resp && resp.ok) {
+          try { json = await resp.json(); } catch (e) {}
+        }
+        const responses = Array.isArray(json?.feedbackResponses) ? json.feedbackResponses : [];
+        chunk.forEach((it, idx) => {
+          const processed = !!(resp && resp.ok && responses[idx] && responses[idx].isProcessed);
+          allResults.push({ id: it.id, videoId: it.videoId, ok: processed });
+        });
+        btDebugLog(
+          'Not Interested Feedback',
+          `Отправлено ${chunk.length} токен(ов), статус ${resp ? resp.status : 'err'}`,
+          { videoIds: chunk.map(x => x.videoId), processed: responses.map(r => !!(r && r.isProcessed)) }
+        );
+      } catch (e) {
+        chunk.forEach((it) => {
+          allResults.push({ id: it.id, videoId: it.videoId, ok: false });
+        });
+      }
+      if (offset + chunkSize < items.length) {
+        await new Promise(r => setTimeout(r, 450));
+      }
+    }
+
+    return { results: allResults, error: '' };
+  }
+
+  const autoNotInterestedSentVideos = new Set();
+  const autoNotInterestedQueue = [];
+  let autoNotInterestedTimer = null;
+
+  function flushAutoNotInterestedQueue() {
+    autoNotInterestedTimer = null;
+    if (autoNotInterestedQueue.length === 0) return;
+    const batch = autoNotInterestedQueue.splice(0, 5);
+    sendNotInterestedFeedbackBatch(batch).then(({ results }) => {
+      if (Array.isArray(results) && results.some(r => r && r.ok)) {
+        postMessage('notInterestedResult', { results });
+      }
+      if (autoNotInterestedQueue.length > 0) {
+        autoNotInterestedTimer = setTimeout(flushAutoNotInterestedQueue, 900);
+      }
+    }).catch(() => {});
+  }
+
+  function enqueueAutoNotInterested(videoId, feedbackToken) {
+    if (!feedbackToken || !videoId) return;
+    if (autoNotInterestedSentVideos.has(videoId)) return;
+    autoNotInterestedSentVideos.add(videoId);
+    autoNotInterestedQueue.push({ videoId, feedbackToken });
+    if (!autoNotInterestedTimer) {
+      autoNotInterestedTimer = setTimeout(flushAutoNotInterestedQueue, 700);
+    }
+  }
+
+  const pendingHistoryPosts = [];
+  let freshStorageReceived = false;
+
+  function postHistoryEvent(payload) {
+    if (!payload) return;
+    if (!freshStorageReceived) {
+      if (pendingHistoryPosts.length < 200) {
+        pendingHistoryPosts.push(payload);
+      }
+      return;
+    }
+    postMessage('logTriggerHistory', payload);
+  }
+
+  function flushPendingHistoryPosts() {
+    if (pendingHistoryPosts.length > 0) {
+      console.log('[AntiShit Diag][inject] Flushing pendingHistoryPosts:', pendingHistoryPosts.length);
+    }
+    while (pendingHistoryPosts.length > 0) {
+      postMessage('logTriggerHistory', pendingHistoryPosts.shift());
+    }
+  }
+
   function emitCommentTriggerHistory(meta) {
-    if (!storageData || (storageData.options && storageData.options.save_history === false)) return;
+    if (!storageData || !storageData.options || !storageData.options.save_history) return;
     if (!meta) return;
     const commentText = String(meta.commentText || '').trim();
     const authorName = String(meta.authorName || '').trim();
@@ -1078,12 +1435,13 @@
     const saved = (vid && window.__bt_video_meta && window.__bt_video_meta[vid]) ? window.__bt_video_meta[vid] : {};
     const videoTitle = String(meta.videoTitle || saved.title || '').trim();
 
-    postMessage('logTriggerHistory', {
+    postHistoryEvent({
       historyType: 'comment',
       commentId: String(meta.commentId || '').trim(),
       commentText,
       authorName,
       authorChannelId,
+      authorAvatar: String(meta.authorAvatar || '').trim(),
       videoId: vid,
       videoTitle,
       isShort: !!(meta.isShort !== undefined ? meta.isShort : window.location.pathname.startsWith('/shorts/')),
@@ -1096,12 +1454,25 @@
   }
 
   function emitVideoTriggerHistory(meta) {
-    if (!storageData || (storageData.options && storageData.options.save_history === false)) return;
-    if (!meta || meta.ruleType === 'alreadyBlocked') return;
+    if (!storageData) {
+      console.warn('[AntiShit Diag][inject] emitVideoTriggerHistory skipped: no storageData');
+      return;
+    }
+    if (!storageData.options || !storageData.options.save_history) {
+      console.warn('[AntiShit Diag][inject] emitVideoTriggerHistory skipped: save_history === false');
+      return;
+    }
+    if (!meta || meta.ruleType === 'alreadyBlocked') {
+      console.log('[AntiShit Diag][inject] emitVideoTriggerHistory skipped:', meta && meta.ruleType);
+      return;
+    }
     const vid = (meta.videoId && meta.videoId !== 'undefined' && !meta.videoId.startsWith('FE') && !meta.videoId.startsWith('TAB_')) ? String(meta.videoId).trim() : '';
     const saved = (vid && window.__bt_video_meta && window.__bt_video_meta[vid]) ? window.__bt_video_meta[vid] : {};
     const title = String(meta.title || saved.title || '').trim();
-    if (!vid && !title) return;
+    if (!vid && !title) {
+      console.warn('[AntiShit Diag][inject] emitVideoTriggerHistory skipped: empty vid and title', meta);
+      return;
+    }
 
     const channelName = String(meta.channelName || saved.channelName || '').trim();
     const channelId = String(meta.channelId || saved.channelId || '').trim();
@@ -1110,8 +1481,22 @@
     const publishedTime = String(meta.publishedTime || saved.publishDate || '').trim();
     const isShort = !!(meta.isShort || saved.isShort);
     const thumbnail = meta.thumbnail || (vid ? `https://i.ytimg.com/vi/${vid}/mqdefault.jpg` : '');
+    const channelAvatar = String(meta.channelAvatar || saved.channelAvatar || '').trim();
+    const channels = Array.isArray(meta.channels) && meta.channels.length > 0 ? meta.channels : (Array.isArray(saved.channels) ? saved.channels : []);
 
-    postMessage('logTriggerHistory', {
+    const notInterestedToken = String(meta.notInterestedToken || saved.notInterestedToken || '').trim();
+
+    console.log('[AntiShit Diag][inject] emitVideoTriggerHistory ->', {
+      vid,
+      title: title.slice(0, 50),
+      ruleType: meta.ruleType,
+      rule: meta.rule,
+      hasToken: !!notInterestedToken,
+      freshStorageReceived,
+      pendingQueue: pendingHistoryPosts.length
+    });
+
+    postHistoryEvent({
       historyType: 'video',
       videoId: vid,
       title,
@@ -1119,13 +1504,16 @@
       channelId,
       isShort,
       thumbnail,
+      channelAvatar,
+      channels,
       duration,
       viewCount,
       publishedTime,
       ruleType: meta.ruleType || 'title',
       rule: meta.rule || '',
       matchedWord: meta.matchedWord || '',
-      groupName: (storageData && storageData.ruleGroupMap && meta.rule && storageData.ruleGroupMap[meta.rule]) || ''
+      groupName: (storageData && storageData.ruleGroupMap && meta.rule && storageData.ruleGroupMap[meta.rule]) || '',
+      notInterestedToken
     });
   }
 
@@ -1246,7 +1634,7 @@
   }
 
   ObjectFilter.prototype.isDataEmpty = function () {
-    if (storageData.options.shorts || storageData.options.movies || storageData.options.mixes || storageData.options.block_ai_labeled !== false) return false;
+    if (storageData.options.shorts || storageData.options.movies || storageData.options.mixes || storageData.options.block_ai_labeled) return false;
     if (!isNaN(storageData.options.percent_watched_hide)) return false;
 
     if (!isNaN(storageData.filterData.vidLength[0]) ||
@@ -1399,6 +1787,16 @@
       }
     }
 
+    if (doBlock) {
+      console.log('[AntiShit Diag][inject] MATCHED', {
+        objectType,
+        inVideoHistorySet: VIDEO_HISTORY_RENDERER_TYPES.has(objectType),
+        matchedRuleType,
+        matchedRuleRaw,
+        matchedWordStr
+      });
+    }
+
     if (doBlock && VIDEO_HISTORY_RENDERER_TYPES.has(objectType) && objectType !== 'reelWatchEndpoint') {
       const richMeta = extractRichVideoMetaFromRenderer(obj, filters, objectType);
       emitVideoTriggerHistory({
@@ -1407,6 +1805,9 @@
         rule: matchedRuleRaw || '',
         matchedWord: matchedWordStr || ''
       });
+      if (storageData?.options?.auto_not_interested && richMeta.notInterestedToken && richMeta.videoId && matchedRuleType !== 'alreadyBlocked') {
+        enqueueAutoNotInterested(richMeta.videoId, richMeta.notInterestedToken);
+      }
     }
 
     if (objectType === 'videoDetails' && obj) {
@@ -1445,11 +1846,20 @@
       const authorChannelId = getFlattenByPath(obj, filters.channelId) || '';
       const commentId = obj?.properties?.commentId || obj?.commentId || '';
       const publishedTime = obj?.properties?.publishedTime || getFlattenByPath(obj, ['publishedTimeText']) || '';
+      let authorAvatar = obj?.author?.avatarThumbnailUrl || '';
+      if (!authorAvatar) {
+        const avArr = obj?.authorThumbnail?.thumbnails || obj?.authorPhoto?.thumbnails;
+        if (Array.isArray(avArr) && avArr[0] && typeof avArr[0].url === 'string') {
+          authorAvatar = avArr[0].url;
+        }
+      }
+      if (authorAvatar.startsWith('//')) authorAvatar = `https:${authorAvatar}`;
       emitCommentTriggerHistory({
         commentId,
         commentText: Array.isArray(commentText) ? commentText.join(' ') : String(commentText),
         authorName: Array.isArray(authorName) ? authorName[0] : String(authorName),
         authorChannelId: Array.isArray(authorChannelId) ? authorChannelId[0] : String(authorChannelId),
+        authorAvatar,
         publishedTime: Array.isArray(publishedTime) ? publishedTime[0] : String(publishedTime),
         ruleType: matchedRuleType || 'comment',
         rule: matchedRuleRaw || '',
@@ -3566,6 +3976,15 @@
     if (cloned.options.shorts) blockShorts(cloned);
 
     storageData = cloned;
+    console.log('[AntiShit Diag][inject] storageReceived', {
+      fromCache,
+      titleRules: (storageData.filterData?.title || []).length,
+      channelNameRules: (storageData.filterData?.channelName || []).length,
+      videoIdRules: (storageData.filterData?.videoId || []).length,
+      channelIdRules: (storageData.filterData?.channelId || []).length,
+      save_history: storageData.options?.save_history,
+      auto_not_interested: storageData.options?.auto_not_interested
+    });
 
     btDebugLog(
       'Init',
@@ -3575,7 +3994,7 @@
         channelNameRulesCount: (storageData.filterData?.channelName || []).length,
         channelIdRulesCount: (storageData.filterData?.channelId || []).length,
         videoIdRulesCount: (storageData.filterData?.videoId || []).length,
-        blockAiLabeled: storageData.options?.block_ai_labeled !== false,
+        blockAiLabeled: !!storageData.options?.block_ai_labeled,
         debugMode: !!storageData.options?.debug_mode
       }
     );
@@ -3656,7 +4075,7 @@
     if (storageData === undefined) return;
 
     if (window.btReloadRequired) {
-      window.btExports.openToast("BlockTube was updated, this tab needs to be reloaded to use this function", 5000);
+      window.btExports.openToast("AntiShit was updated, this tab needs to be reloaded to use this function", 5000);
       return;
     }
 
@@ -3930,7 +4349,7 @@
     }
 
     if (window.btReloadRequired) {
-      window.btExports.openToast("BlockTube was updated, this tab needs to be reloaded to use this function", 5000);
+      window.btExports.openToast("AntiShit was updated, this tab needs to be reloaded to use this function", 5000);
       return;
     }
 
@@ -3982,7 +4401,7 @@
     }
   }
 
-  console.info('BlockTube Init');
+  console.info('AntiShit Init');
 
   const isMobileInterface = document.location.hostname.startsWith('m.');
 
@@ -4004,8 +4423,6 @@
     }
   } catch (e) {}
 
-  let freshStorageReceived = false;
-
   window.addEventListener('message', (event) => {
     if (event.source !== window || !event.data) return;
     if (!event.data.from || event.data.from !== 'BLOCKTUBE_CONTENT') return;
@@ -4014,6 +4431,7 @@
       case 'storageData': {
         freshStorageReceived = true;
         storageReceived(event.data.data, false);
+        flushPendingHistoryPosts();
         if (!storageData?.options?.disable_comments) {
           allowedCommentsVideos.clear();
         }
@@ -4034,9 +4452,19 @@
         hydrateDisabledCommentsMessages();
         break;
       }
+      case 'executeNotInterestedFeedback': {
+        const reqId = event.data.data && event.data.data.requestId;
+        const items = (event.data.data && Array.isArray(event.data.data.items)) ? event.data.data.items : [];
+        sendNotInterestedFeedbackBatch(items).then(({ results, error }) => {
+          postMessage('notInterestedFeedbackResponse', { requestId: reqId, results, error });
+        }).catch(() => {
+          postMessage('notInterestedFeedbackResponse', { requestId: reqId, results: [], error: 'FETCH_ERROR' });
+        });
+        break;
+      }
       case 'reloadRequired':
         window.btReloadRequired = true;
-        openToast("BlockTube was updated, Please reload this tab to reactivate it", 15000);
+        openToast("AntiShit was updated. Reload this tab to reactivate it.", 15000);
         break;
       default:
         break;

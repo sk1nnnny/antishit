@@ -198,9 +198,15 @@
 
   const inFlightReelWatchPromises = new Set();
 
+  window.__bt_yt_auth_headers = window.__bt_yt_auth_headers || {};
   const org_fetch = window.fetch;
+  window.__bt_orig_fetch = org_fetch;
   window.fetch = function(resource, init = undefined) {
     const reqUrl = getRequestUrlString(resource);
+
+    if (reqUrl && reqUrl.includes('/youtubei/v1/')) {
+      captureShortsAuthTemplate(reqUrl, resource, init);
+    }
 
     if (reqUrl && reqUrl.includes('/api/timedtext')) {
       return org_fetch.call(this, resource, init).then((res) => {
@@ -765,6 +771,7 @@
       outHeaders['content-type'] = 'application/json';
       if (Object.keys(outHeaders).length > 1) {
         shortsAuthTemplate.headers = Object.assign({}, shortsAuthTemplate.headers || {}, outHeaders);
+        window.__bt_yt_auth_headers = Object.assign({}, window.__bt_yt_auth_headers || {}, outHeaders);
       }
     } catch (e) {}
   }
